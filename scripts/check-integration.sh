@@ -188,11 +188,11 @@ if [[ -d "$agents_dir" ]]; then
     if [[ -f "$agents_dir/$doc" ]]; then
       _ok "docs/agents/$doc"
     else
-      _warn "docs/agents/$doc missing — run: /setup-project-agents"
+      _warn "docs/agents/$doc missing — run: /setup-matt-pocock-skills"
     fi
   done
 else
-  _warn "docs/agents/ missing — run: /setup-project-agents (required before plan-to-issue-v2 / task-run)"
+  _warn "docs/agents/ missing — run: /setup-matt-pocock-skills (required before to-spec / to-tickets / task-run)"
 fi
 
 # --- task-run / AFK ---
@@ -339,7 +339,7 @@ echo "=== Summary ==="
 if [[ $fail_n -eq 0 && $warn_n -eq 0 ]]; then
   echo "Status: FULLY INTEGRATED ($ok_count checks passed)"
   echo ""
-  echo "Ready for: /plan-to-issue-v2, /work-to-pr-v2, /task-run"
+  echo "Ready for: /to-spec, /to-tickets, /implement, /task-run"
   exit 0
 elif [[ $fail_n -eq 0 ]]; then
   echo "Status: PARTIAL — $warn_n warning(s), 0 blocking"

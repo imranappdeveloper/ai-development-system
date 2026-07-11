@@ -8,7 +8,7 @@ description: >
 
 # Sync Project
 
-Pull latest OS + project code, refresh CLI symlinks and skills, merge new OS blocks into the project. **Idempotent** — safe to run often.
+Pull the latest AI Dev OS, refresh CLI links, merge managed project blocks, verify Matt capabilities, and run integration checks. **Idempotent** — safe to run often. Project application code is not pulled unless explicitly requested.
 
 **Propagation standard (STD-PROJ-001):** OS changes live only in `$AI_DEV_OS_HOME`. Working projects receive them through **`/sync-project`** (or `ai-new .`). New projects receive them through **`ai-new`**. Never ask users to copy OS scripts into project repos.
 
@@ -37,31 +37,33 @@ sync-project.sh /path/to/project
 |------|-----|
 | `--os-only` | Machine setup only — no project |
 | `--project-only` | Project already has latest OS; skip OS pull |
-| `--skip-project-pull` | Re-bind without project `git pull` |
+| `--pull-project` | Also fast-forward the application repository |
+| `--skip-project-pull` | Deprecated compatibility flag; project pull is already off by default |
+| `--verbose` | Show nested installer and `ai-new` diagnostics; default output is compact |
 
 **Script does:**
 
 1. `git pull` — OS repo (`$AI_DEV_OS_HOME`)
 2. `install-cli.sh` — CLI + skill symlinks (grok/agy)
 3. `check-cli` — verify
-4. `git pull` — project repo (if `.git`)
-5. `ai-new .` — merge AGENTS blocks, `ai-dev-os.yaml` keys (`feedback:`, `telemetry:`, `docs.usage_feedback`), sync `docs/USAGE-FEEDBACK.md`, scaffold `work/feedback/` + `work/telemetry/runs/`, observe CLI (`observe.sh`, `observe dashboard`, MCP `mcp_call` telemetry), task-run/graphify hooks; register project for observe dashboard (`~/.config/ai-dev-os/projects.json`)
+4. Optional `git pull` — project repo only with `--pull-project`
+5. `ai-new .` — merge the latest managed project blocks and scaffolding
+6. Resolve every Matt capability from `skills/MANIFEST.yaml`; report missing skills without silent fallback
+7. Run `check-integration --quiet`; expand the report only on blocking failures
 
 Run the script yourself — do not ask the user to paste commands unless `check-cli` fails.
 
 ---
 
-## Phase 2 — Refresh agents (if bound)
+## Phase 2 — Matt project setup (only when missing)
 
-If `docs/agents/` exists:
+If `docs/agents/issue-tracker.md` is missing, show one next command:
 
 ```
-/setup-project-agents --detect-only
+/setup-matt-pocock-skills
 ```
 
-Updates `engineering-standards.md` / `domain.md` detection — preserves user edits.
-
-Skip if project never ran `/setup-project-agents`.
+Do not invoke it silently. Skip when tracker/domain configuration already exists.
 
 ---
 
@@ -130,7 +132,7 @@ I recommend A if any FAIL; B if only WARN and you need to code immediately.
 | `check-cli` / `ai-paths` | `cd $AI_DEV_OS_HOME && ./scripts/install-cli.sh && source ~/.bashrc` |
 | Missing `AGENTS.md` / `ai-dev-os.yaml` | `ai-new .` |
 | Stale OS blocks | `ai-new .` (merge-only) |
-| `docs/agents/` incomplete | `/setup-project-agents` |
+| `docs/agents/` incomplete | `/setup-matt-pocock-skills` |
 | task-run scaffold | `setup-task-run.sh .` or `/setup-ads` Phase 1.6 |
 | `CONTEXT.md` | `/setup-ads` grill or manual stub |
 
@@ -143,10 +145,11 @@ Do not proceed to AFK or issue publishing until blocking FAIL items are resolved
 ```text
 Sync complete
 
-OS:      pulled + install-cli
-Project: pulled + ai-new
-Agents:  refreshed (--detect-only) | skipped
-Integration: FULLY INTEGRATED | PARTIAL (N warnings) | NOT READY (N blocking)
+✅ AI Dev OS updated
+✅ CLI refreshed
+✅ Project instructions merged
+✅ Matt capabilities available | ⚠️ N missing
+Integration: OK | PARTIAL | FAIL
 ```
 
 Include the integration summary and any open WARN/FAIL items from Phase 4.
@@ -159,6 +162,7 @@ End with OS status footer — `$AI_DEV_OS_HOME/docs/OS-STATUS-FOOTER.md`.
 
 - Overwrite `ai-dev-os.yaml` or user `CONTEXT.md` (ai-new is merge-only)
 - Run full `/setup-ads` unless user asks for re-kickoff
-- Skip `git pull` on OS before `install-cli` when OS version changed
+- Continue after an OS pull failure
+- Pull the project repository unless `--pull-project` was explicitly supplied
 
 SSOT: `$AI_DEV_OS_HOME/skills/sync-project/SKILL.md`

@@ -76,7 +76,7 @@ for s in install-cli.sh check-cli.sh check-integration.sh ads-preflight.sh new-p
 done
 ok "CLI scripts executable"
 
-for s in resolve-skill-capability.sh test-resolve-skill-capability.sh; do
+for s in resolve-skill-capability.sh test-resolve-skill-capability.sh test-sync-project.sh; do
   [[ -x "$ROOT/scripts/$s" ]] || die "not executable: scripts/$s"
 done
 ok "Matt capability resolver executable"
@@ -85,6 +85,12 @@ if "$ROOT/scripts/test-resolve-skill-capability.sh" >/dev/null 2>&1; then
   ok "test-resolve-skill-capability.sh"
 else
   die "test-resolve-skill-capability.sh failed"
+fi
+
+if "$ROOT/scripts/test-sync-project.sh" >/dev/null 2>&1; then
+  ok "test-sync-project.sh"
+else
+  die "test-sync-project.sh failed"
 fi
 
 if "$ROOT/scripts/test-task-run-session.sh" >/dev/null 2>&1; then
