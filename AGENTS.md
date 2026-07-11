@@ -133,12 +133,14 @@ Follow **`$AI_DEV_OS_HOME/docs/USER-FLOW.md`** — SSOT for how you talk to the 
 
 | Phase | User sees | Agent does silently |
 |-------|-----------|---------------------|
-| **Understand** | Grill + options at forks | `work/kickoff/`, `CONTEXT.md` |
-| **Spec** | Questions only when paths diverge | intake, discovery, PRD → `work/` |
+| **Understand** | Restatement + options only at forks | requirement check + targeted context |
+| **Spec** | Only when risk or scope requires it | lock doc / discovery / PRD as needed |
 | **Tasks** | Direct plan or short batch list + A/B/C | classify by execution size |
 | **Code** | **Start coding** (one coherent task) or **Start AFK** (multi-task batch) | `/tdd` or `/task-run` |
 
 **Direct lane:** one coherent task, a few related files, no useful parallelism → **Start coding** in the current chat. **Batch lane:** independently executable tasks or multiple PRs → **Start AFK** + `/task-run`.
+
+**Lean direct path:** for a clear task on a bound project, do requirement check → inspect only relevant context → show a short plan → **Start coding** → `/tdd` → done. Do not create intake, discovery, PRD, issue, or requirement-lock artifacts unless ambiguity, multiple journeys, architectural impact, or batch execution makes them useful.
 
 **Never** ask user to read spec documents. Never implement without the selected coding gate.
 <!-- /ADS-BLOCK:user-flow -->
@@ -152,7 +154,7 @@ Follow **`$AI_DEV_OS_HOME/docs/BUG-FIX.md`** + **`USER-FLOW.md`**:
 
 1. **`/triage`** — one clarifying question only if repro impossible
 2. **`/diagnose`** — reproduce + root cause
-3. Silent playbooks → `work/`
+3. Preserve diagnostic evidence only when it has durable handoff/audit value
 4. Fix plan as **A/B/C options** → **Start coding** to implement
 5. Short done summary
 
@@ -194,9 +196,9 @@ End session: `observe-event.sh run-end` on **`Done.`** or AFK handoff.
 2. Grill one question at a time; **A/B/C options** when paths diverge
 3. Update **`CONTEXT.md`**; defer unknowns to **`docs/OPEN-QUESTIONS.md`**
 4. Alignment summary → **`yes`**
-5. Run spec + planning playbooks **silently** — no Approve intake / frame / plan
-6. Grill → `work/requirement-lock.md` → assess execution size
-7. One coherent task → **Start coding** + `/tdd`; multi-task batch → `/plan-to-issue-v2` + **Start AFK**
+5. For kickoff or complex work, run needed spec/planning silently — no Approve intake / frame / plan
+6. For a clear one-task request on a bound project, use the **Lean direct path**; full planning is conditional
+7. One coherent task → **Start coding** + `/tdd`; multi-task batch → requirement lock + `/plan-to-issue-v2` + **Start AFK**
 <!-- /ADS-BLOCK:setup-ads-behavior -->
 
 <!-- ADS-BLOCK:implementation-tdd -->

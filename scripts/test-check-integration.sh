@@ -32,6 +32,14 @@ else
   fail=1
 fi
 
+if grep -qF 'Lean direct path' "$ROOT/templates/project-starter/AGENTS.md" \
+  && grep -qF 'Full planning is conditional' "$ROOT/docs/USER-FLOW.md"; then
+  echo "  OK: lean direct path is canonical"
+else
+  echo "  FAIL: lean direct path missing from template or USER-FLOW" >&2
+  fail=1
+fi
+
 # Unbound project → FAIL
 mkdir -p "$TMP/empty"
 assert_exit "unbound project fails" 1 "$ROOT/scripts/check-integration.sh" "$TMP/empty" --quiet

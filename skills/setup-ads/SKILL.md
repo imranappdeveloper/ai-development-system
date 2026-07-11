@@ -9,7 +9,7 @@ description: >
 
 # Setup ADS — AI Development System Project Binding
 
-Bind **AI Development OS** to a project folder, align with the user via grilling, write `CONTEXT.md` + OS files, then hand off to intake.
+Bind **AI Development OS** to a project folder, align with the user via grilling, write `CONTEXT.md` + OS files, then choose the lightest planning and execution path justified by the work.
 
 **User never reads playbooks or spec files.** One question at a time with **A/B/C options** at forks. One coherent task or bug: **Start coding** → `/tdd` in this chat. Multi-task batch: **Start AFK** → `/task-run`. End every reply with OS status footer — `$AI_DEV_OS_HOME/docs/OS-STATUS-FOOTER.md`.
 
@@ -268,28 +268,32 @@ On **`yes`** → Phase 5. On **`revise:`** → update docs, re-show summary once
 
 ---
 
-## Phase 5 — Spec (silent)
+## Phase 5 — Choose planning depth
 
-Run playbooks internally — **no user document review**:
+After alignment, assess whether full planning is useful.
 
-1. `PB-intake-classify` → `work/intake/`
-2. `PB-discovery-research` (if needed) → `work/`
-3. PRD / feature / architecture playbooks as workflow requires → `work/`
+Use the **lean direct path** when the next change is one clear task with a few related files and no unresolved product or architecture decision:
 
-**Only interrupt user** when a real fork exists (scope, design, assumption). Use **A/B/C + recommendation** per `USER-FLOW.md`.
+```text
+requirement check → targeted inspection → short plan → Start coding → /tdd → done
+```
+
+Do not create intake, discovery, PRD, issue, or requirement-lock artifacts for that path.
+
+Run the needed planning playbooks internally when requirements are ambiguous, multiple journeys are affected, an architectural/data/security decision must be recorded, or batch execution is expected. **Only interrupt user** at a real fork; use **A/B/C + recommendation**.
 
 Do **not** ask Approve intake / frame / plan.
 
 ---
 
-## Phase 6 — Lock doc + choose execution lane
+## Phase 6 — Choose execution lane
 
-After writing `work/requirement-lock.md`, classify the work:
+After the requirement check and any justified planning artifacts, classify the work:
 
 | Shape | Action |
 |-------|--------|
-| One coherent task, few related files, no useful parallelism | Show a short plan → ask for **Start coding** → `/tdd` in this chat |
-| Independently executable tasks, useful parallelism, or multiple PRs | Run `/plan-to-issue-v2` → show batch overview → **Start AFK** |
+| One coherent task, few related files, no useful parallelism | Show a short plan → ask for **Start coding** → `/tdd` in this chat; no lock doc required |
+| Independently executable tasks, useful parallelism, or multiple PRs | Write/update the requirement lock → `/plan-to-issue-v2` → show batch overview → **Start AFK** |
 
 Do not publish issues solely to satisfy process. For the batch lane, show:
 

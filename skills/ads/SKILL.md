@@ -134,7 +134,7 @@ Next: <inferred skill> | pick: grill / plan / bug / Start coding
 | implement, fix, build, Start coding | Appropriate skill after user says **Start coding** |
 | `/ads` only (no intent) | Ask once: grill, plan, bug fix, or Start coding |
 
-Classify by execution shape: one coherent task stays in this chat after **Start coding**; independently executable tasks or multiple PRs go to `/plan-to-issue-v2` → **Start AFK**. Do not force a small change through the batch lane.
+Classify by execution shape. For one clear, coherent task, use the lean direct path: requirement check → targeted inspection → short plan → **Start coding** → `/tdd`; do not create intake, discovery, PRD, issue, or lock artifacts without a concrete need. Independently executable tasks or multiple PRs go to requirement lock → `/plan-to-issue-v2` → **Start AFK**.
 
 ---
 

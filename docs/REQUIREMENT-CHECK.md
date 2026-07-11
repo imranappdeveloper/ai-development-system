@@ -26,6 +26,10 @@
 5. **Edge cases** — failures, empty states, permissions, multi-machine, Odoo/version constraints
 6. **Confirm** — only if a fork, ambiguity, or conflict exists
 
+### Choose artifact depth
+
+After the check, use the lean direct path for one clear task on a bound project. Create planning artifacts only when they preserve a meaningful decision, coordinate multiple journeys/tasks, or support a batch handoff. The requirement check is mandatory; intake, discovery, PRD, issue, and requirement-lock documents are conditional.
+
 ---
 
 ## Confirm format (user sees this only at forks)

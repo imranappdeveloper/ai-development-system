@@ -2,7 +2,7 @@
 
 **For users:** Paste one message. Agent triages, reproduces, finds root cause, proposes a fix plan, implements with `/tdd`, verifies. You only approve **formatted summaries** — never read playbooks.
 
-**For agents:** This doc is the SSOT when the user reports a bug. Run skills automatically; persist `work/` artifacts silently; stop only at the three checkpoints below.
+**For agents:** This doc is the SSOT when the user reports a bug. Run triage and diagnosis automatically; persist an artifact only when it carries durable diagnostic or handoff value.
 
 | Trigger | Example |
 |---------|---------|
@@ -33,12 +33,11 @@ flowchart TD
     B -->|missing detail| Q[One clarifying question]
     Q --> B
     B -->|ok| C[/diagnose — reproduce + root cause]
-    C --> D[Silent: intake + diagnose + issue → work/]
-    D --> E["Checkpoint 1: Fix Plan card"]
+    C --> E["Fix Plan"]
     E -->|Start coding| F[/tdd — implement fix]
     F --> G[Short done summary]
-    G --> H[Silent: verify]
-    H --> I["Checkpoint 3: Done card"]
+    G --> H[Verify]
+    H --> I[Done]
 ```
 
 ### Phase 0 — Triage (`/triage`)
@@ -70,18 +69,13 @@ Load skill: `$AI_DEV_OS_HOME/skills/diagnose/SKILL.md`.
 
 **Do not** ask the user to run diagnostic commands unless environment access is blocked.
 
-### Phase 2 — Document silently (OS playbooks)
+### Phase 2 — Record only durable evidence
 
-Assign `work_id` automatically (`WR-###` next free). Run internally — **no spec dump**:
+Do not create intake, PRD, issue, or requirement-lock artifacts for a clear, one-bug fix.
 
-| Order | Playbook | Artifact |
-|-------|----------|----------|
-| 1 | `PB-intake-classify` | `work/intake/{work_id}.md` |
-| 2 | `PB-diagnose-bug` | `work/diagnose/{work_id}.md` |
-| 3 | `PB-draft-issue` | `work/issue/{work_id}.md` |
-| — | Update WR | `work/{work_id}.md` |
+Write a diagnosis artifact only when the cause, evidence, rollback concern, or handoff must survive the chat. Escalate to the full planning/batch path when the bug spans multiple independently executable fixes or requires a product/architecture decision.
 
-Workflow: **WF-BUGFIX**. Gates recorded as `pending` until user approves at checkpoints.
+The regression test and final verification output are always required; extra process documents are not.
 
 ### Phase 3 — Fix plan (options — not a document)
 
@@ -98,7 +92,7 @@ C) Need one detail — {single question}
 I recommend A because …
 ```
 
-On **Start coding** (A): record gates in WR; proceed to implement.  
+On **Start coding** (A): record authorization internally and proceed to implement.
 On **B**: one follow-up options question. On **C**: one answer, then re-offer A/B/C.
 
 ### Phase 4 — Implement (`/tdd`)
@@ -108,7 +102,7 @@ Load **`/tdd`**. Run `PB-implement-*` lane (backend / frontend / mobile / devops
 - RED: regression test for confirmed bug
 - GREEN: minimal fix
 - Refactor if needed
-- Write `work/implement/{lane}/{work_id}.md`
+- Persist an implementation note only when needed for a handoff or audit
 
 **No checkpoint mid-implement** — run to completion unless blocked (missing access, ambiguous fix).
 
@@ -118,17 +112,7 @@ Short summary (≤6 lines): cause, files changed, test pass. Run `PB-verify` sil
 
 ### Phase 6 — Done
 
-```text
-┌─────────────────────────────────────────────┐
-│ BUG FIX COMPLETE — {work_id}                │
-├─────────────────────────────────────────────┤
-│ Verified:   {summary}                       │
-│ Artifacts:  work/verify/{work_id}.md       │
-│ Commit ready: {suggested message}           │
-├─────────────────────────────────────────────┤
-│ Reply: Done.                                │
-└─────────────────────────────────────────────┘
-```
+Report the cause, changed behavior, files touched, and verification result in at most six lines. Mention durable artifacts only if one was actually needed.
 
 ---
 
@@ -140,7 +124,7 @@ Short summary (≤6 lines): cause, files changed, test pass. Run `PB-verify` sil
 | **Start coding** | Begin implementation |
 | `Done.` | Close out bug work |
 
-Never required: `H-INTAKE`, `work_id`, playbook names, `AI_DEV_OS_HOME` (agent reads `ai-dev-os.yaml` + env).
+Never required: gate IDs, work IDs, playbook names, or `AI_DEV_OS_HOME` (the agent reads project configuration).
 
 ---
 
@@ -157,33 +141,9 @@ Never required: `H-INTAKE`, `work_id`, playbook names, `AI_DEV_OS_HOME` (agent r
 
 ## Proof the OS was used
 
-After a bug fix, these should exist:
-
-```text
-work/{work_id}.md
-work/intake/{work_id}.md
-work/diagnose/{work_id}.md
-work/issue/{work_id}.md
-work/implement/{lane}/{work_id}.md
-work/verify/{work_id}.md
-```
-
-Chat should show the three formatted cards — not raw playbook files.
+The observable proof is a confirmed reproduction, a regression test that fails before the fix, the minimal passing fix, and final verification. A durable diagnosis or handoff artifact is additional proof when the situation requires one.
 
 Every reply: OS status footer on the **last line only** — [OS-STATUS-FOOTER.md](./OS-STATUS-FOOTER.md).
-
----
-
-## Session card (agent — first turn after user report)
-
-```text
-BUG FIX MODE — AI Development OS v1.0
-Read: {AI_DEV_OS_HOME}/docs/BUG-FIX.md
-project_root: {from ai-dev-os.yaml}
-Auto work_id: next WR-###
-Skills: /triage → /diagnose → silent PB-* → /tdd → verify
-User sees: 3 checkpoint cards only
-```
 
 ---
 

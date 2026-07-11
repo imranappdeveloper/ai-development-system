@@ -13,13 +13,13 @@
 | **Requirement check** | Restate → context → impact → use cases → edge cases → confirm if unclear ([REQUIREMENT-CHECK.md](./REQUIREMENT-CHECK.md)) |
 | **Skills from project** | Load `$AI_DEV_OS_HOME/skills/<name>/SKILL.md` only — see `skills/MANIFEST.yaml` |
 | **No doc handoffs** | Never ask user to read `work/`, PRD, ISS, playbooks, or long summaries |
-| **Grill = SSOT** | Approved `work/requirement-lock.md` is the execution contract; issues are slices of it |
+| **Planning depth** | Use the lightest durable artifact justified by ambiguity, impact, or execution size |
 | **Forks only** | Ask on misalignment, gaps, or related changes — not every UI micro-detail |
 | **Always options** | End questions with **A / B / C** (and your recommendation) |
 | **One question** | One question per message; wait for answer |
-| **Spec & planning** | Agent explores codebase once in grill; writes lock doc + `CONTEXT.md` silently |
+| **Spec & planning** | Full planning is conditional; clear direct tasks do not require intake, discovery, PRD, issues, or a lock doc |
 | **Coding gate** | One coherent task or bug: **Start coding** + `/tdd`. Multi-task batch: **Start AFK** + `/task-run` |
-| **Simple names** | Use *understand → lock → overview → code* — not intake/frame/decompose |
+| **Simple names** | Use *understand → plan → code* — not intake/frame/decompose |
 
 ---
 
@@ -28,10 +28,10 @@
 ### Interactive (human in chat)
 
 ```
-understand → grill + lock doc → choose lane ─┬─ direct: Start coding → test → done
-     ↑              ↑                 └─ batch: Start AFK → PRs → done
-  questions    questions only
-               on misalignment
+understand → choose planning depth → choose lane ─┬─ direct: Start coding → test → done
+     ↑            ↑                         └─ batch: Start AFK → PRs → done
+ requirement     full planning only
+    check         when justified
 ```
 
 ### Direct coding (current chat)
@@ -44,6 +44,22 @@ Use the direct lane when all are true:
 - One result can be verified and handed back in this chat
 
 Show the agreed change and ask for **Start coding**. After authorization, load `/tdd`, implement, verify, and give a short done summary. Do not publish issues merely to satisfy process.
+
+The lean direct sequence is:
+
+```text
+requirement check → targeted inspection → short plan → Start coding → TDD → done
+```
+
+Escalate to full planning when any of these applies:
+
+- Requirements or expected behavior are ambiguous
+- Multiple user journeys or independently deployable tasks are affected
+- An architectural, data-model, security, or compatibility decision must be recorded
+- Several issues or PRs are expected
+- The task changes foundational project context
+
+When none applies, do not create intake, discovery, PRD, issue, or requirement-lock artifacts.
 
 ### AFK (server — `task-run-server.sh`)
 
@@ -65,13 +81,13 @@ task manager → subagent + /tdd per task → PR → next unblocked → until qu
 
 See [AFK-TASK-RUN.md](./AFK-TASK-RUN.md).
 
-### 1. Understand + grill
+### 1. Understand
 
-- `/setup-ads` → `ai-new` → **`/setup-project-agents`** → grill (`/grill-me` or `/grill-with-docs`)
-- Agent **explores codebase first**, then asks only on **misalignment**, missing info, or related changes
-- Writes **`work/requirement-lock.md`** (silent) — your words preserved in **Your request** fields
-- Updates **`CONTEXT.md`** when domain terms or decisions change
-- Alignment summary (≤8 lines) → user: **`yes`** or one correction
+- Every request gets the requirement check and relevant context inspection.
+- New/existing project kickoff uses `/setup-ads` and the appropriate grill.
+- A clear task on a bound project skips kickoff and full specification.
+- Update `CONTEXT.md` only when foundational domain language or decisions change.
+- Ask only on misalignment, missing information, or a real fork.
 
 **Do not** stop for Approve intake / frame / plan.
 
@@ -87,17 +103,17 @@ C) Something else — tell me
 I recommend A because …
 ```
 
-### 2. Lock doc (silent)
+### 2. Conditional planning artifacts
 
-Agent completes requirement lock with per-screen entries:
+Use `work/requirement-lock.md` for complex or batch work where it provides an execution contract. It may include:
 
 - Current behavior | Your request | Agreed change | Files to touch | Confirmed forks
 
-User does not read the lock doc unless they ask.
+Use discovery, PRD, architecture, or issue artifacts only when their decision or handoff value exceeds their maintenance cost. The user does not read these artifacts unless they ask.
 
 ### 3. Choose the implementation lane
 
-After the lock doc, classify the work by execution shape—not by whether it is called a feature, refactor, or bug.
+After the requirement check and any justified planning, classify the work by execution shape—not by whether it is called a feature, refactor, or bug.
 
 | Shape | Lane |
 |-------|------|
