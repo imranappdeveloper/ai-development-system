@@ -17,7 +17,7 @@ _observe_current_run_file() {
 }
 
 _observe_global_registry_file() {
-  echo "$HOME/.gemini/antigravity/.active_run_context.json"
+  echo "${OBSERVE_GLOBAL_REGISTRY_FILE:-$HOME/.gemini/antigravity/.active_run_context.json}"
 }
 
 _observe_update_global_registry() {

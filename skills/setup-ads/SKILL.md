@@ -11,7 +11,7 @@ description: >
 
 Bind **AI Development OS** to a project folder, align with the user via grilling, write `CONTEXT.md` + OS files, then hand off to intake.
 
-**User never reads playbooks or spec files.** One question at a time with **A/B/C options** at forks. Batch features: **Start AFK** → `/task-run` in new chat. Bugs/single task: **Start coding**. End every reply with OS status footer — `$AI_DEV_OS_HOME/docs/OS-STATUS-FOOTER.md`.
+**User never reads playbooks or spec files.** One question at a time with **A/B/C options** at forks. One coherent task or bug: **Start coding** → `/tdd` in this chat. Multi-task batch: **Start AFK** → `/task-run`. End every reply with OS status footer — `$AI_DEV_OS_HOME/docs/OS-STATUS-FOOTER.md`.
 
 **User interaction SSOT:** `$AI_DEV_OS_HOME/docs/USER-FLOW.md`  
 **Requirement check:** `$AI_DEV_OS_HOME/docs/REQUIREMENT-CHECK.md`  
@@ -282,13 +282,16 @@ Do **not** ask Approve intake / frame / plan.
 
 ---
 
-## Phase 6 — Lock doc + overview + publish (canonical)
+## Phase 6 — Lock doc + choose execution lane
 
-Run **`/plan-to-issue-v2`** (default lock-doc path):
+After writing `work/requirement-lock.md`, classify the work:
 
-1. Grill misalignments only (if not already done in Phase 3)
-2. Write/approve `work/requirement-lock.md`
-3. Show **overview** — per-screen one-liners + task table (not full issue bodies)
+| Shape | Action |
+|-------|--------|
+| One coherent task, few related files, no useful parallelism | Show a short plan → ask for **Start coding** → `/tdd` in this chat |
+| Independently executable tasks, useful parallelism, or multiple PRs | Run `/plan-to-issue-v2` → show batch overview → **Start AFK** |
+
+Do not publish issues solely to satisfy process. For the batch lane, show:
 
 ```text
 <Feature> — agreed changes:
@@ -300,12 +303,13 @@ Tasks (epic draft):
 1. … — blocked by: none
 2. … — blocked by: #1
 
-A) Publish and Start AFK on server (grok)
-B) Publish and Start AFK on server (agy)
+A) Publish and Start AFK on server (configured agent)
+B) Change the batch or execution agent
 C) Not yet — change something
 ```
 
-| **C — small fix** | Edit lock doc; show overview again |
+| **A** | Publish issues and start `task-run-server.sh` with the configured agent |
+| **B** | Adjust tasks or choose grok/agy; show overview again |
 | **C — scope change** | Re-grill affected screens; show overview again |
 
 User never reads issue bodies or lock doc unless they ask. **Do not** use `/to-issues` or manual decompose. **Do not** use `--execute` or `--auto --lean` unless user explicitly requests legacy autonomous planning.
@@ -314,7 +318,7 @@ User never reads issue bodies or lock doc unless they ask. **Do not** use `/to-i
 
 ## Phase 7 — Start AFK (server only)
 
-When user picks **A** or **B** in Phase 6 — **do not implement in this chat**.
+When user picks **A** in the batch overview — **do not implement in this chat**.
 
 1. On the Ubuntu server, from `project_root`:
 
@@ -332,7 +336,7 @@ task-run-poll.sh --agent agy
 
 Attach: `task-run-server.sh --attach` | Status: `task-run-server.sh --status`
 
-For **bugs only** (no GitHub queue): triage + plan on any machine; implementation still on server via issue or `task-run-server.sh --ready`.
+For one coherent task or bug, remain in the current chat and implement after **Start coding**; no GitHub queue or server is required.
 
 Reference `$AI_DEV_OS_HOME/docs/AFK-TASK-RUN.md` + `USER-FLOW.md`.
 
@@ -344,8 +348,8 @@ Reference `$AI_DEV_OS_HOME/docs/AFK-TASK-RUN.md` + `USER-FLOW.md`.
 - Grill on standard practices (lint rules, TDD ceremony, repo layout) unless user asks
 - Dump playbooks or `work/` specs on user
 - Ask Approve intake / frame / plan / decompose
-- Implement batch features in setup-ads chat (use `task-run-server.sh` — never `--execute`)
-- Implement without **Start AFK** or **Start coding** (bugs)
+- Implement multi-task batches in setup-ads chat (use `task-run-server.sh` — never `--execute`)
+- Implement without **Start AFK** (batch) or **Start coding** (one coherent task/bug)
 - Self-approve gates (record internally when user picks options or Start AFK/coding)
 - Omit OS status footer (last line)
 

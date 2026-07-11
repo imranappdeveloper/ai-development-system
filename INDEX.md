@@ -6,14 +6,14 @@ Machine- and human-readable registry for workflows, templates, playbooks, and ch
 |-------|-------|
 | platform | **AI Development OS** |
 | version | **1.1.0** |
-| status | **frozen** |
+| status | **active** |
 | freeze_date | 2026-06-19 |
 | updated | 2026-06-19 |
 | spec_sha | `c969fe5de054aaac` |
 | engineering_standards | 14 active |
 | foundation | frozen |
 | active_playbooks | 32 |
-| bundled_skills | 19 |
+| bundled_skills | 25 |
 | release_bundle | `release/v1.1/` |
 | prior_release | `release/v1.0/` |
 
@@ -26,7 +26,7 @@ Machine- and human-readable registry for workflows, templates, playbooks, and ch
 | FOUNDATION | `FOUNDATION.md` | Version manifest, freeze criteria |
 | RELEASE-v1.1 | `release/v1.1/` | Frozen standalone execution bundle |
 | RELEASE-v1.0 | `release/v1.0/` | Frozen playbook substrate (immutable) |
-| BUNDLED-SKILLS | `skills/MANIFEST.yaml` | 19 slash skills SSOT |
+| BUNDLED-SKILLS | `skills/MANIFEST.yaml` | Live slash-skill SSOT; count derived from `required` |
 | DOC-STANDALONE | `docs/STANDALONE.md` | Self-contained SSOT guide |
 | DOC-USER-FLOW | `docs/USER-FLOW.md` | User interaction model |
 | DOC-AFK | `docs/AFK-TASK-RUN.md` | Server AFK guide |

@@ -160,7 +160,7 @@ Agent runs discovery, PRD, decompose internally. User sees:
 
 - Option questions when paths diverge
 - Short **task list** (not full specs)
-- **Start AFK** before batch implementation (`/task-run`)
+- **Start coding** for one coherent task; **Start AFK** before multi-task batch implementation (`/task-run`)
 
 ---
 
@@ -182,7 +182,8 @@ Via **`/setup-ads`** → **`/grill-with-docs`**. Full script: [SETUP-ADS.md](./S
 See **[USER-FLOW.md](./USER-FLOW.md)** — user-facing phases:
 
 ```
-understand → spec (silent) → tasks → Start AFK → /task-run → PRs opened → done (merge when ready)
+understand → spec (silent) → choose lane ─┬─ Start coding → test → done
+                                           └─ Start AFK → /task-run → PRs → done
 ```
 
 | Phase | User does | Agent does |
@@ -190,7 +191,7 @@ understand → spec (silent) → tasks → Start AFK → /task-run → PRs opene
 | Understand | Answer grill + `yes` on summary | `CONTEXT.md`, kickoff |
 | Spec | Answer **A/B/C** only at forks | intake, discovery, PRD → `work/` |
 | Tasks | Confirm split via **A/B/C** | decompose → `work/` (user never reads) |
-| Code | **Start AFK** (batch) or **Start coding** (bug) | `/task-run` or `/tdd` |
+| Code | **Start coding** (one coherent task/bug) or **Start AFK** (multi-task batch) | `/tdd` or `/task-run` |
 | Done | `Done.` optional | verify silently |
 
 **Removed:** Approve intake, frame, plan, decompose, implement.
@@ -199,7 +200,7 @@ understand → spec (silent) → tasks → Start AFK → /task-run → PRs opene
 
 | Rule | Detail |
 |------|--------|
-| **Gate** | Batch: **Start AFK** + `/task-run`. Bug: **Start coding** |
+| **Gate** | One coherent task/bug: **Start coding** + `/tdd`. Multi-task batch: **Start AFK** + `/task-run` |
 | **Skill** | Agent loads **`/tdd`** |
 | **Loop** | Per **task**: failing test → minimal code → pass → refactor |
 | **User role** | Pick options; never read spec files |
@@ -222,7 +223,7 @@ Flow:
 1. Run /grill-me or /grill-with-docs — one question at a time; A/B/C at forks
 2. Summarize kickoff in ≤5 lines; wait for my "yes"
 3. Run spec + planning silently — never ask me to read work/ files
-4. Show short task list; Start AFK on server (`task-run-server.sh`)
+4. Choose direct coding for one coherent task or AFK for a multi-task batch
 5. Never ask me to read playbook files
 
 My idea: <one sentence>

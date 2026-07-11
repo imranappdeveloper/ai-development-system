@@ -135,10 +135,12 @@ Follow **`$AI_DEV_OS_HOME/docs/USER-FLOW.md`** — SSOT for how you talk to the 
 |-------|-----------|---------------------|
 | **Understand** | Grill + options at forks | `work/kickoff/`, `CONTEXT.md` |
 | **Spec** | Questions only when paths diverge | intake, discovery, PRD → `work/` |
-| **Tasks** | Short task list + A/B/C | decompose → `work/` (user never reads ISS) |
-| **Code** | **Start AFK** (batch) or **Start coding** (bug) | `/task-run` or `/tdd` |
+| **Tasks** | Direct plan or short batch list + A/B/C | classify by execution size |
+| **Code** | **Start coding** (one coherent task) or **Start AFK** (multi-task batch) | `/tdd` or `/task-run` |
 
-**Never** ask user to read spec documents. **Never** batch-implement without **Start AFK** + `/task-run`.
+**Direct lane:** one coherent task, a few related files, no useful parallelism → **Start coding** in the current chat. **Batch lane:** independently executable tasks or multiple PRs → **Start AFK** + `/task-run`.
+
+**Never** ask user to read spec documents. Never implement without the selected coding gate.
 <!-- /ADS-BLOCK:user-flow -->
 
 <!-- ADS-BLOCK:bug-fix -->
@@ -167,7 +169,7 @@ Follow **`/setup-ads`** skill — SSOT: **`$AI_DEV_OS_HOME/docs/SETUP-ADS.md`**.
 | **New** | `/grill-me` | Use cases, flows, MVP |
 | **Existing** | `/grill-with-docs` | Codebase, glossary, goals |
 
-Flow: `check-cli` → `ai-new` → grill → summary → **`yes`** → silent spec → tasks → **Start AFK**
+Flow: `check-cli` → `ai-new` → grill → summary → **`yes`** → silent spec → choose direct or batch lane
 <!-- /ADS-BLOCK:setup-ads -->
 
 <!-- ADS-BLOCK:ads-session -->
@@ -193,14 +195,14 @@ End session: `observe-event.sh run-end` on **`Done.`** or AFK handoff.
 3. Update **`CONTEXT.md`**; defer unknowns to **`docs/OPEN-QUESTIONS.md`**
 4. Alignment summary → **`yes`**
 5. Run spec + planning playbooks **silently** — no Approve intake / frame / plan
-6. Grill → `work/requirement-lock.md` → overview → `/plan-to-issue-v2`; Start AFK via `task-run-server.sh`
-7. **Start AFK on server / not yet** — `task-run-server.sh` on Ubuntu (not inline implement)
+6. Grill → `work/requirement-lock.md` → assess execution size
+7. One coherent task → **Start coding** + `/tdd`; multi-task batch → `/plan-to-issue-v2` + **Start AFK**
 <!-- /ADS-BLOCK:setup-ads-behavior -->
 
 <!-- ADS-BLOCK:implementation-tdd -->
 ### Implementation (code)
 
-**Batch:** only in `/task-run` chat after Start AFK. **Bug:** after Start coding in same chat.
+**Direct:** one coherent task or bug in the current chat after **Start coding**. **Batch:** only in `/task-run` after **Start AFK**.
 
 1. Load **`$AI_DEV_OS_HOME/skills/tdd/SKILL.md`**
 2. Per **task**: one failing test → minimal code → pass → refactor
@@ -239,7 +241,8 @@ Be honest. Never claim `✅ Used` without loading OS docs/skills and writing req
 |-----------|---------|
 | `yes` | Kickoff alignment OK |
 | `A` / `B` / `C` | Pick option on a fork question |
-| **Start coding** | Begin implementation (only coding gate) |
+| **Start coding** | Implement one coherent task or bug in the current chat |
+| **Start AFK on server** | Execute a multi-task batch through `/task-run` |
 | `Done.` | Close out current work |
 | `Bug Fix: …` | Start bug path |
 

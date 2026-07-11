@@ -52,7 +52,7 @@ Existing project: Odoo auction addon — <what you want to do>
 8. Spec (silent)   → agent writes work/ — you never read it
 9. Fork questions  → A / B / C only when paths diverge
 10. Task list       → short bullets → you pick an option
-11. Start AFK      → server: `task-run-server.sh --agent grok|agy`
+11. Choose lane    → Start coding directly or Start AFK for a multi-task batch
 ```
 
 You answer **one question at a time** with **A / B / C**. Agent recommends each time. Full rules: [USER-FLOW.md](./USER-FLOW.md)
@@ -65,8 +65,8 @@ You answer **one question at a time** with **A / B / C**. Agent recommends each 
 |------|---------|
 | After alignment summary | `yes` |
 | When agent asks a fork | `A` / `B` / `C` |
-| Before batch code | **Start AFK on server** (`task-run-server.sh`) |
-| Before bug fix code | **Start coding** |
+| Before one coherent task or bug | **Start coding** |
+| Before a multi-task batch | **Start AFK on server** (`task-run-server.sh`) |
 | After work complete | `Done.` (optional) |
 
 **No** Approve intake / frame / plan / decompose — agent handles those silently.

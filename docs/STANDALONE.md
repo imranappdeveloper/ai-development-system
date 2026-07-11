@@ -66,7 +66,7 @@ Inside `/setup-ads`:
 1. `check-cli`
 2. `ai-new`
 3. `/setup-project-agents` → `docs/agents/` (issue tracker, labels, standards)
-4. Grill → tasks → Start AFK
+4. Grill → choose **Start coding** for one coherent task or **Start AFK** for a multi-task batch
 
 All skills invoked are in `skills/MANIFEST.yaml`.
 

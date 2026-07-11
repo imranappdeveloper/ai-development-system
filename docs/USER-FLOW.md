@@ -1,8 +1,8 @@
 # User Flow — Questions & Options (No Document Reading)
 
-**For users:** You never read spec files in `work/` or playbooks. The agent plans in the background and only talks to you through **short questions with options** and a **pre-AFK overview**.
+**For users:** You never read spec files in `work/` or playbooks. The agent plans in the background and only talks to you through **short questions with options** and a concise implementation overview.
 
-**For agents:** SSOT for user interaction. Internal gates (`H-INTAKE`, `H-FRAME`, `H-PLAN`, `H-DECOMPOSE`) are satisfied **silently** when the user picks an option or says **Start AFK** — never expose gate names unless asked.
+**For agents:** SSOT for user interaction. Internal gates (`H-INTAKE`, `H-FRAME`, `H-PLAN`, `H-DECOMPOSE`) are satisfied **silently** when the user picks an option, says **Start coding**, or says **Start AFK** — never expose gate names unless asked.
 
 ---
 
@@ -18,7 +18,7 @@
 | **Always options** | End questions with **A / B / C** (and your recommendation) |
 | **One question** | One question per message; wait for answer |
 | **Spec & planning** | Agent explores codebase once in grill; writes lock doc + `CONTEXT.md` silently |
-| **Coding gate** | Batch: **Start AFK** + `/task-run`. Bug/single: **Start coding** |
+| **Coding gate** | One coherent task or bug: **Start coding** + `/tdd`. Multi-task batch: **Start AFK** + `/task-run` |
 | **Simple names** | Use *understand → lock → overview → code* — not intake/frame/decompose |
 
 ---
@@ -28,11 +28,22 @@
 ### Interactive (human in chat)
 
 ```
-understand → grill + lock doc → overview → Start AFK → done (PRs opened; merge when ready)
-     ↑              ↑              ↑
-  questions    questions only   per-screen one-liners + task table
+understand → grill + lock doc → choose lane ─┬─ direct: Start coding → test → done
+     ↑              ↑                 └─ batch: Start AFK → PRs → done
+  questions    questions only
                on misalignment
 ```
+
+### Direct coding (current chat)
+
+Use the direct lane when all are true:
+
+- One coherent task or bug
+- A few related files or one tightly coupled module
+- No useful parallel execution
+- One result can be verified and handed back in this chat
+
+Show the agreed change and ask for **Start coding**. After authorization, load `/tdd`, implement, verify, and give a short done summary. Do not publish issues merely to satisfy process.
 
 ### AFK (server — `task-run-server.sh`)
 
@@ -84,7 +95,28 @@ Agent completes requirement lock with per-screen entries:
 
 User does not read the lock doc unless they ask.
 
-### 3. Overview + tasks (before publish)
+### 3. Choose the implementation lane
+
+After the lock doc, classify the work by execution shape—not by whether it is called a feature, refactor, or bug.
+
+| Shape | Lane |
+|-------|------|
+| One coherent task; few related files; one verification result | **Start coding** in this chat |
+| Independently executable tasks; useful parallelism; multiple PRs | **Start AFK** through `/task-run` |
+
+For direct work, show a short plan:
+
+```text
+Agreed change: add the notification toggle and persist it in the existing settings model.
+
+A) Start coding
+B) Change the approach
+C) Not yet
+
+I recommend A because this is one coherent task with no useful parallel split.
+```
+
+For a batch, run **`/plan-to-issue-v2`** and show the overview:
 
 Run **`/plan-to-issue-v2`** (default). Show **overview only**:
 
@@ -100,18 +132,17 @@ Tasks for buy-now (epic draft):
 2. buy-now button on lot detail — blocked by: #1
 3. checkout short-circuit — blocked by: #2
 
-A) Publish and Start AFK on server (grok)
-B) Publish and Start AFK on server (agy)
+A) Publish and Start AFK on server (configured agent)
+B) Change the batch or execution agent
 C) Not yet — change something
 
-I recommend A or B on Ubuntu.
+I recommend A on Ubuntu.
 ```
 
 | User says | Agent does |
 |-----------|------------|
-| **A — grok** | Publish issues + `task-run-server.sh --agent grok [--epic N]` |
-| **B — agy** | Publish issues + `task-run-server.sh --agent agy [--epic N]` |
-| **C — small fix** | Edit lock doc, adjust tasks, show overview again |
+| **A** | Publish issues + `task-run-server.sh --agent <configured> [--epic N]` |
+| **B** | Adjust tasks or choose grok/agy, then show the overview again |
 | **C — scope change** | Re-grill affected screens, update lock doc, show overview again |
 
 User never reads full issue bodies. All doubts cleared **before** Start AFK.
@@ -158,7 +189,7 @@ Max **2** user decision points per bug: plan options + Start coding.
 | `yes` | After kickoff or lock-doc alignment summary |
 | `A` / `B` / `C` | Any fork or overview gate question |
 | **Start AFK on server** | After overview approved |
-| **Start coding** | Single-task / bug path only (no GitHub queue) |
+| **Start coding** | One coherent task or bug; no GitHub queue required |
 | `Done.` | Optional — close out work |
 | `/feedback` | Report OS friction anytime |
 | `/usage-report` | Full usage rollup + recommendations |
@@ -169,7 +200,7 @@ Max **2** user decision points per bug: plan options + Start coding.
 ## Agent never
 
 - Dump artifacts for user to read
-- Implement without **Start AFK** (batch) or **Start coding** (single/bug)
+- Implement without **Start AFK** (multi-task batch) or **Start coding** (one coherent task/bug)
 - Re-explore codebase for requirements at AFK time (spot-check lock doc files only)
 - Guess product behaviour not recorded in lock doc or issue
 - Ask approval for intake / frame / plan / decompose

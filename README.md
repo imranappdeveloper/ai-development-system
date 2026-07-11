@@ -1,14 +1,14 @@
-# AI Development OS v1.0
+# AI Development OS v1.1
 
 A vendor-agnostic **AI Development Operating System** — workflows, playbooks, human gates, templates, and standards for structured AI-assisted software delivery.
 
 | Field | Value |
 |-------|-------|
-| version | **1.0.0** |
-| status | **frozen** |
 | version | **1.1.0** |
+| status | **active** |
 | freeze_date | 2026-06-19 |
-| active_skills | 32 |
+| active_playbooks | 32 |
+| bundled_skills | 25 |
 | workflows | 14 |
 
 ---
@@ -48,7 +48,7 @@ Frozen artifacts: [`release/v1.1/`](./release/v1.1/)
 |----------|-------------|
 | Platform Manifest | Standalone execution scope, sign-off |
 | Version Report | Component versions at freeze |
-| Bundled Skills | 19 slash skills snapshot |
+| Bundled Skills | 19 slash skills in the frozen v1.1 release snapshot; see `skills/MANIFEST.yaml` for the live runtime |
 
 **v1.0 playbook substrate** (immutable): [`release/v1.0/`](./release/v1.0/)
 

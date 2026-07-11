@@ -28,7 +28,7 @@ You: /setup-ads + one sentence
     → Agent writes CONTEXT.md + work/ silently (you never read spec files)
     → You: "yes" on summary; A/B/C only when paths diverge
     → Agent plans + splits into tasks — short list, not documents
-    → You: Start AFK (batch) or Start coding (bugs) before implementation
+    → You: Start coding (one coherent task/bug) or Start AFK (multi-task batch)
 ```
 
 **Users:** follow [PROJECT-KICKOFF.md](./PROJECT-KICKOFF.md) — answer questions, don't read playbooks.  
@@ -150,7 +150,7 @@ Agent builds or updates `CONTEXT.md` from your answers + code exploration, then 
 
 ## 4. Every piece of work (same for both)
 
-**Users:** [USER-FLOW.md](./USER-FLOW.md) — understand → spec → tasks → **Start AFK** → `/task-run` → PRs opened (`done`); merge when ready.
+**Users:** [USER-FLOW.md](./USER-FLOW.md) — understand → choose direct or batch execution → **Start coding** or **Start AFK** → done.
 
 **Agents:** record internal gates silently when user picks options or says Start coding:
 
@@ -183,7 +183,7 @@ Upstream artifacts must exist (see work/ folder).
 Stop after handoff.
 ```
 
-**Implementation (`PB-implement-*`):** batch via **`/task-run`** after Start AFK; bugs after **Start coding**. Load **`/tdd`**; per **task** vertical slice (RED→GREEN→refactor).
+**Implementation (`PB-implement-*`):** one coherent task or bug after **Start coding**; multi-task batch via **`/task-run`** after Start AFK. Load **`/tdd`**; per **task** vertical slice (RED→GREEN→refactor).
 
 ### Step 4 — Check `work/` folder
 

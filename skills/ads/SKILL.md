@@ -134,7 +134,7 @@ Next: <inferred skill> | pick: grill / plan / bug / Start coding
 | implement, fix, build, Start coding | Appropriate skill after user says **Start coding** |
 | `/ads` only (no intent) | Ask once: grill, plan, bug fix, or Start coding |
 
-Do **not** implement batch features inline — hand off to `/plan-to-issue-v2` → **Start AFK**.
+Classify by execution shape: one coherent task stays in this chat after **Start coding**; independently executable tasks or multiple PRs go to `/plan-to-issue-v2` → **Start AFK**. Do not force a small change through the batch lane.
 
 ---
 

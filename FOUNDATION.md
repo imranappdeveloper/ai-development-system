@@ -12,6 +12,7 @@
 | spec_sha | `c969fe5de054aaac` |
 | release_bundle | `release/v1.1/` |
 | prior_release | `release/v1.0/` (playbook substrate — immutable) |
+| live_bundled_skills | 25 (derived from `skills/MANIFEST.yaml`) |
 
 ---
 
@@ -19,7 +20,7 @@
 
 Single entry point for platform version, P0 completion tracking, and freeze criteria.
 
-**v1.1** adds standalone execution (bundled skills + server AFK). **v1.0** playbook substrate in `release/v1.0/` is unchanged.
+**v1.1** added standalone execution (bundled skills + server AFK). Its frozen release snapshot contains 19 skills; the live runtime inventory is maintained in `skills/MANIFEST.yaml`. **v1.0** playbook substrate in `release/v1.0/` is unchanged.
 
 ---
 

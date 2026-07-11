@@ -117,7 +117,8 @@ ads_block_present() {
     agent-skills)       grep -qF 'docs/agents/issue-tracker.md' "$file" \
                         || grep -qF 'Agent skills' "$file" ;;
     afk-task-run)       grep -qF 'AFK-TASK-RUN.md' "$file" ;;
-    user-flow)          grep -qF 'USER-FLOW.md' "$file" ;;
+    user-flow)          grep -qF 'USER-FLOW.md' "$file" \
+                        && grep -qF 'one coherent task' "$file" ;;
     config)             grep -qF 'Read `ai-dev-os.yaml`' "$file" ;;
     bug-fix)            grep -qF 'BUG-FIX.md' "$file" ;;
     setup-ads)          grep -qF 'SETUP-ADS.md' "$file" && grep -qF '/setup-ads' "$file" ;;

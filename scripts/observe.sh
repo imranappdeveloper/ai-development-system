@@ -82,7 +82,7 @@ done
 [[ -n "$CMD" ]] || { usage; exit 0; }
 
 ACTIVE_GLOBAL_RUN_ID=""
-_REGISTRY_FILE="$HOME/.gemini/antigravity/.active_run_context.json"
+_REGISTRY_FILE="${OBSERVE_GLOBAL_REGISTRY_FILE:-$HOME/.gemini/antigravity/.active_run_context.json}"
 if [[ -f "$_REGISTRY_FILE" ]]; then
   _PY_PARSER="import json, sys, datetime, os
 try:

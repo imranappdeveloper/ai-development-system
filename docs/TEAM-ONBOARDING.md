@@ -93,7 +93,7 @@ grok
 New project: Auction alerts — email when outbid
 ```
 
-**What happens:** `check-cli` → `ai-new` → **`/setup-project-agents`** → **`/grill-me`** → `CONTEXT.md` → **`yes`** → task list → **Start AFK**
+**What happens:** `check-cli` → `ai-new` → **`/setup-project-agents`** → **`/grill-me`** → `CONTEXT.md` → **`yes`** → choose **Start coding** or **Start AFK** by execution size
 
 ### 6a. Commit (when ready)
 
@@ -138,7 +138,7 @@ grok
 Existing project: Odoo auction addon — add buy-now price on lots
 ```
 
-**What happens:** `check-cli` → `ai-new` → **`/setup-project-agents`** → **`/grill-with-docs`** → `CONTEXT.md` → **`yes`** → task list → **Start AFK**
+**What happens:** `check-cli` → `ai-new` → **`/setup-project-agents`** → **`/grill-with-docs`** → `CONTEXT.md` → **`yes`** → choose **Start coding** or **Start AFK** by execution size
 
 Re-run `/setup-ads` anytime you start a new goal on the same codebase.
 
@@ -194,7 +194,7 @@ Spec: [BUG-FIX.md](./BUG-FIX.md) · [USER-FLOW.md](./USER-FLOW.md)
 | `A` / `B` / `C` | ✅ forks | ✅ forks |
 | **Start AFK on server** | ✅ batch features (Ubuntu) | ✅ batch features (Ubuntu) |
 | `/task-run` | New chat — task manager | New chat — task manager |
-| **Start coding** | bugs / single task | bugs / single task |
+| **Start coding** | one coherent task / bug | one coherent task / bug |
 | `Bug Fix: …` | ✅ | ✅ |
 
 AFK: [AFK-TASK-RUN.md](./AFK-TASK-RUN.md) · Flow: [USER-FLOW.md](./USER-FLOW.md)

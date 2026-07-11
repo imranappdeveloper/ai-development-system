@@ -6,14 +6,15 @@
 
 Agents **always** load from `$AI_DEV_OS_HOME/skills/` — never `~/.agent-skills/shared/`.
 
-## Required skills (20)
+## Required skills (25)
 
 | Group | Skills |
 |-------|--------|
-| OS bind | `setup-ads`, `sync-project`, `setup-project-agents`, `setup-task-run` |
+| OS bind + session | `ads`, `setup-ads`, `sync-project`, `setup-project-agents`, `setup-task-run` |
 | Grill | `grill-me`, `grill-with-docs` |
 | Plan + publish | `plan-to-issue-v2` (default: lock doc → overview → publish), `grill-for-planning`, `plan-synthesis`, `plan-review`, `to-issues`, `to-prd` |
-| AFK execute | `task-run` → `work-to-pr-v2`, `issue-spec-review`, `pr-readiness-check`, AI PR review (`review` bundled), `tdd` |
+| AFK execute | `task-run` → `work-to-pr-v2`, `issue-spec-review`, `pr-readiness-check`, `review-requirement`, `tdd` |
 | Bug | `triage`, `diagnose` |
+| Feedback + navigation | `feedback`, `usage-report`, `observe`, `resolve-screen` |
 
 Verify: `check-cli`

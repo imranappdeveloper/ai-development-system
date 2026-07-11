@@ -6,6 +6,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export AI_DEV_OS_HOME="$ROOT"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
+export OBSERVE_GLOBAL_REGISTRY_FILE="$TMP/global-state/.active_run_context.json"
 
 fail=0
 PROJECT="$TMP/project"
@@ -82,7 +83,7 @@ grep -q 'Project:' <<<"$card_out" && grep -q 'Health:' <<<"$card_out" && grep -q
   || { echo "  FAIL: status card" >&2; fail=1; }
 
 # registry ignores missing project roots
-_reg="$HOME/.gemini/antigravity/.active_run_context.json"
+_reg="$OBSERVE_GLOBAL_REGISTRY_FILE"
 mkdir -p "$(dirname "$_reg")"
 _reg_backup=""
 [[ -f "$_reg" ]] && _reg_backup="$(mktemp)" && cp "$_reg" "$_reg_backup"
@@ -101,7 +102,13 @@ cp "$ROOT/templates/project-starter/ai-dev-os.yaml" "$watch_project/ai-dev-os.ya
 sed -i '' "s|{{PROJECT_NAME}}|watch-project|g" "$watch_project/ai-dev-os.yaml" 2>/dev/null \
   || sed -i "s|{{PROJECT_NAME}}|watch-project|g" "$watch_project/ai-dev-os.yaml"
 [[ -f "$watch_project/work/telemetry/.current-run" ]] && rm -f "$watch_project/work/telemetry/.current-run"
-watch_out="$(cd "$watch_project" && "$ROOT/scripts/observe.sh" watch --interval 1 2>&1 & wp=$!; sleep 2; kill $wp 2>/dev/null; wait $wp 2>/dev/null || true)"
+watch_log="$TMP/watch.out"
+(cd "$watch_project" && exec "$ROOT/scripts/observe.sh" watch --interval 1) >"$watch_log" 2>&1 &
+wp=$!
+sleep 2
+kill "$wp" 2>/dev/null || true
+wait "$wp" 2>/dev/null || true
+watch_out="$(<"$watch_log")"
 [[ -f "$watch_project/work/telemetry/.current-run" ]] \
   && echo "  OK: watch auto-starts session" \
   || { echo "  FAIL: watch auto-start" >&2; fail=1; }

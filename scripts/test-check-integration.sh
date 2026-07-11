@@ -25,6 +25,13 @@ assert_exit() {
 
 echo "=== test-check-integration ==="
 
+if grep -qF 'one coherent task' "$ROOT/templates/project-starter/AGENTS.md"; then
+  echo "  OK: direct-coding lane in project template"
+else
+  echo "  FAIL: project template missing direct-coding lane" >&2
+  fail=1
+fi
+
 # Unbound project → FAIL
 mkdir -p "$TMP/empty"
 assert_exit "unbound project fails" 1 "$ROOT/scripts/check-integration.sh" "$TMP/empty" --quiet
