@@ -1,217 +1,93 @@
-# Team Onboarding — Mac + Ubuntu
+# Team Onboarding — macOS and Ubuntu
 
-One checklist for **new** and **existing** projects. Steps 1–3 are the same on every machine; step 4 splits by project type.
+This guide covers machine and repository onboarding for team members.
 
-**Time:** ~10 minutes per machine · **Per project:** bind once, kickoff once.
+**Workflow SSOT: [USER-FLOW.md](./USER-FLOW.md).** Installation details are owned by [GETTING-STARTED.md](./GETTING-STARTED.md).
 
----
-
-## Choose your path
-
-| | **New project** | **Existing project** |
-|---|-----------------|----------------------|
-| **You have** | Empty folder or a new idea | Code already (e.g. Odoo addon, API, app) |
-| **Bind** | `cd ~/projects/my-app && ai-new` | `cd /path/to/repo && ai-new` |
-| **Grill** | `/grill-me` — use cases, MVP, flows | `/grill-with-docs` — explore code, glossary, goals |
-| **In chat** | `New project: <one-line idea>` | `Existing project: <what it is> — <goal>` |
-| **Example** | `New project: Auction alerts — email when outbid` | `Existing project: Odoo auction addon — add buy-now` |
-
-> Bind the **project repo** (e.g. auction module), not a parent install (e.g. full Odoo tree).
-
----
-
-## Part A — Each machine (once)
-
-Same for new and existing projects.
-
-### 1. Clone the OS repo
-
-| Machine | Command |
-|---------|---------|
-| **Ubuntu** | `git clone git@github.com:imranappdeveloper/ai-development-system.git ~/ai-development-system` |
-| **Mac** | Same path recommended: `~/ai-development-system` |
-
-After updates: `cd ~/ai-development-system && git pull`
-
-### 2. Install CLI + skills
+## Each machine
 
 ```bash
+git clone git@github.com:imranappdeveloper/ai-development-system.git ~/ai-development-system
 cd ~/ai-development-system
 ./scripts/install-cli.sh
-source ~/.zshrc    # Mac
-source ~/.bashrc   # Ubuntu
-```
+source ~/.zshrc    # macOS
+# source ~/.bashrc # Ubuntu
 
-Installs: `ai-new`, `ai-paths`, `check-cli`, `task-run-server`, `task-run-poll` — skills symlinked to `~/.grok/skills/` + `~/.gemini/config/skills/` from `skills/MANIFEST.yaml`
-
-### 3. Verify CLI
-
-```bash
 check-cli
-./scripts/verify-standalone.sh   # from OS repo — confirms standalone SSOT
 ai-paths check
+./scripts/verify-standalone.sh
 ```
 
-| Result | Action |
-|--------|--------|
-| `check-cli` **fails** | Re-run `./scripts/install-cli.sh`, then `source` your shell rc |
-| `ai-paths check` warns | `install-cli.sh` sets `AI_DEV_OS_HOME` in `~/.zshrc` / `~/.bashrc` — `source` again |
+Machine-specific paths belong in the shell environment or `ai-dev-os.local.yaml`; never commit `/Users/...` or `/data/...` paths.
 
-`/setup-ads` stops at step 1 if `check-cli` fails.
-
----
-
-## Part B — New project
-
-### 4a. Scaffold + bind
-
-**Option A — current folder (already empty or ready):**
+## Join an existing bound project
 
 ```bash
-mkdir -p ~/projects/my-app && cd ~/projects/my-app
+git clone <project-repository>
+cd <project>
+ai-new
+check-integration
+```
+
+`ai-new` merges new managed instruction blocks and preserves application code and custom instructions.
+
+Open the project and run `/ads` for routine work. Use `/setup-ads` only when foundational context is missing or needs rebuilding.
+
+## Start a new project
+
+```bash
+mkdir -p ~/projects/my-app
+cd ~/projects/my-app
 ai-new
 ```
 
-**Option B — create subfolder with idea:**
-
-```bash
-cd ~/projects
-ai-new my-app "Auction alerts — email when outbid"
-cd my-app
-```
-
-Creates: `AGENTS.md`, `ai-dev-os.yaml`, `work/`, `docs/`, `.gitignore`, `git init` if needed, graphify post-commit hook (+ initial graph on existing codebases).
-
-### 5a. Kickoff
-
-```bash
-grok
-```
+Then:
 
 ```text
 /setup-ads
-New project: Auction alerts — email when outbid
+New project: <one-line idea>
 ```
 
-**What happens:** `check-cli` → `ai-new` → **`/setup-project-agents`** → **`/grill-me`** → `CONTEXT.md` → **`yes`** → choose **Start coding** or **Start AFK** by execution size
-
-### 6a. Commit (when ready)
+## Bind existing code for the first time
 
 ```bash
-git add AGENTS.md ai-dev-os.yaml ai-dev-os.local.yaml.example .gitignore CONTEXT.md
-git commit -m "Bind AI Dev OS + kickoff context"
-```
-
----
-
-## Part C — Existing project
-
-### 4b. Bind (additive — no overwrites)
-
-```bash
-cd /path/to/your-repo    # e.g. ~/odoo/odoo/auction — the module repo only
+cd /path/to/repository
 ai-new
 ```
 
-`ai-new` is idempotent — safe on repos that already have code:
-
-| File | Behavior |
-|------|----------|
-| Your code | **Untouched** |
-| `AGENTS.md` | **Merges** missing OS blocks — keeps your custom/Odoo rules |
-| `ai-dev-os.yaml` | **Kept as-is** if present — never overwritten |
-| `work/`, `docs/`, `.gitignore` | Created if missing |
-
-```bash
-git add AGENTS.md ai-dev-os.yaml ai-dev-os.local.yaml.example .gitignore
-git commit -m "Bind AI Dev OS (portable paths)"
-```
-
-### 5b. Kickoff
-
-```bash
-grok
-```
+Then:
 
 ```text
 /setup-ads
-Existing project: Odoo auction addon — add buy-now price on lots
+Existing project: <what it does> — <current goal>
 ```
 
-**What happens:** `check-cli` → `ai-new` → **`/setup-project-agents`** → **`/grill-with-docs`** → `CONTEXT.md` → **`yes`** → choose **Start coding** or **Start AFK** by execution size
+## Shared team rules
 
-Re-run `/setup-ads` anytime you start a new goal on the same codebase.
+- Commit portable project bindings: `AGENTS.md`, `ai-dev-os.yaml`, relevant `docs/agents/`, and agreed context.
+- Do not commit machine-local overrides or secrets.
+- Use **Start coding** for one coherent task or bug.
+- Use **Start AFK on server** for independently executable batches.
+- Merge AFK-created PRs according to the repository's review policy.
 
----
+## Command reference
 
-## Part D — New machine (team member or laptop switch)
-
-Applies after the project is already bound in git — typical for **existing** projects; same steps for **new** projects once committed.
-
-```bash
-# 1. OS on this machine
-cd ~/ai-development-system && git pull
-./scripts/install-cli.sh && source ~/.zshrc   # or ~/.bashrc
-check-cli
-
-# 2. Project repo
-cd /path/to/your-project && git pull
-ai-new    # merges any new OS blocks into AGENTS.md; skips unchanged files
-
-# 3. Grok
-grok
-/setup-ads
-Existing project: <codebase> — <what you want next>
-```
-
-Never commit machine paths (`/Users/...`, `/data/...`) — use `$AI_DEV_OS_HOME`.  
-Details: [MULTI-MACHINE.md](./MULTI-MACHINE.md)
-
----
-
-## Bug fixes (new or existing — any time)
-
-```text
-Bug Fix: <what's broken>
-Details: <steps to reproduce>
-```
-
-Automatic: triage → diagnose → fix options → **Start coding** — max 2 decision points.  
-Spec: [BUG-FIX.md](./BUG-FIX.md) · [USER-FLOW.md](./USER-FLOW.md)
-
----
-
-## Quick reference
-
-| Command / phrase | New | Existing |
-|------------------|-----|----------|
-| `ai-new` | Scaffold empty folder | Add OS files to repo with code |
-| `/setup-ads` | ✅ | ✅ |
-| `New project: …` | ✅ kickoff phrase | — |
-| `Existing project: …` | — | ✅ kickoff phrase |
-| `/grill-me` | ✅ auto | — |
-| `/grill-with-docs` | — | ✅ auto |
-| `A` / `B` / `C` | ✅ forks | ✅ forks |
-| **Start AFK on server** | ✅ batch features (Ubuntu) | ✅ batch features (Ubuntu) |
-| `/task-run` | New chat — task manager | New chat — task manager |
-| **Start coding** | one coherent task / bug | one coherent task / bug |
-| `Bug Fix: …` | ✅ | ✅ |
-
-AFK: [AFK-TASK-RUN.md](./AFK-TASK-RUN.md) · Flow: [USER-FLOW.md](./USER-FLOW.md)
-
----
+| Command | Purpose |
+|---------|---------|
+| `check-cli` | Verify machine installation |
+| `ai-new` | Bind or refresh managed project files |
+| `check-integration` | Validate a bound project |
+| `/setup-ads` | Establish foundational project context |
+| `/ads` | Run the routine session preflight |
+| `task-run-server.sh` | Execute a multi-task AFK batch on Ubuntu |
 
 ## Troubleshooting
 
 | Symptom | Fix |
 |---------|-----|
-| `command not found: ai-new` | `install-cli.sh` + `source ~/.zshrc` |
-| `command not found: ai-paths` | `git pull` in OS repo, re-run `install-cli.sh` |
-| `/setup-ads` stops immediately | Run `check-cli` — follow install instructions |
-| Stale `AGENTS.md` after OS upgrade | `ai-new` in project dir — merges missing blocks |
-| Bound wrong directory | `cd` to module/project root, run `ai-new` again |
-| Agent missing OS footer | [OS-STATUS-FOOTER.md](./OS-STATUS-FOOTER.md) |
+| CLI command missing | Re-run `install-cli.sh`, then source the shell profile |
+| Project instructions are stale | Run `ai-new`, then `check-integration` |
+| Wrong repository was bound | Change to the actual module/project root and run `ai-new` |
+| AFK is unavailable locally | Use direct coding for one coherent task, or run the batch on Ubuntu |
 
----
-
-**Owner:** Platform · **Consumers:** Team members on Mac or Ubuntu
+See [MULTI-MACHINE.md](./MULTI-MACHINE.md) for path resolution and [AFK-TASK-RUN.md](./AFK-TASK-RUN.md) for server operation.

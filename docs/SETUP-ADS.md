@@ -1,105 +1,61 @@
-# Setup ADS — New & Existing Project Flow
+# `/setup-ads` Command Guide
 
-**One command in chat:** `/setup-ads`
+Use `/setup-ads` once when binding a new or existing project, or when its foundational context needs rebuilding.
 
-Binds AI Development OS, grills until user and AI agree, writes files, then intake.
+**Workflow SSOT: [USER-FLOW.md](./USER-FLOW.md).** The executable setup contract is [`skills/setup-ads/SKILL.md`](../skills/setup-ads/SKILL.md).
 
-| Mode | Grill skill | Focus |
-|------|-------------|-------|
-| **New project** | `/grill-me` | Problem, use cases, flows, MVP, assumptions — **not** standard practices |
-| **Existing project** | `/grill-with-docs` | Explore code, glossary, goals, clear assumptions |
+## Before running it
 
----
-
-## User — what to say
-
-### New project
+Install and bind the OS:
 
 ```bash
-cd ~/projects/my-app    # empty or new folder
-grok
+check-cli
+cd /path/to/project
+ai-new
 ```
+
+Then open the project in Grok or Antigravity.
+
+## What to say
+
+New project:
 
 ```text
 /setup-ads
 New project: <one-line idea>
 ```
 
-### Existing project (e.g. Odoo auction module)
-
-```bash
-cd /path/to/auction
-grok
-```
+Existing project:
 
 ```text
 /setup-ads
-Existing project: Odoo auction addon — <what you want to do>
+Existing project: <what the codebase does> — <current goal>
 ```
 
----
+## What the command owns
 
-## What happens (automatic)
+1. Validate CLI and portable paths.
+2. Bind or refresh managed project files with `ai-new`.
+3. Configure project-agent and optional AFK support.
+4. Use `/grill-me` for a new project or `/grill-with-docs` for existing code.
+5. Update `CONTEXT.md` and defer unresolved questions.
+6. Present a short alignment summary for `yes` or one correction.
+7. Hand subsequent work to [USER-FLOW.md](./USER-FLOW.md).
 
-```
-1. check-cli       → if fail: stop, tell user to run install-cli.sh
-2. ai-paths check
-3. ai-new          → AGENTS.md, ai-dev-os.yaml, work/, docs/, git, graphify hook
-4. setup-project-agents → docs/agents/ + GitHub labels (Phase 1.5)
-5. setup-task-run    → server AFK: grok|agy, task-run docs (Phase 1.6)
-6. Grill           → new: grill-me | existing: grill-with-docs
-7. Summary card    → you: yes
-8. Spec (silent)   → agent writes work/ — you never read it
-9. Fork questions  → A / B / C only when paths diverge
-10. Task list       → short bullets → you pick an option
-11. Choose lane    → Start coding directly or Start AFK for a multi-task batch
-```
+Setup does not require the user to read files under `work/` or `playbooks/`.
 
-You answer **one question at a time** with **A / B / C**. Agent recommends each time. Full rules: [USER-FLOW.md](./USER-FLOW.md)
+## What the user says
 
----
+| Situation | Response |
+|-----------|----------|
+| Alignment summary is correct | `yes` |
+| A real fork appears | `A`, `B`, or `C` |
+| One coherent task is ready | `Start coding` |
+| A multi-task batch is ready | `Start AFK on server` |
 
-## What you say
+## Related guides
 
-| Step | You say |
-|------|---------|
-| After alignment summary | `yes` |
-| When agent asks a fork | `A` / `B` / `C` |
-| Before one coherent task or bug | **Start coding** |
-| Before a multi-task batch | **Start AFK on server** (`task-run-server.sh`) |
-| After work complete | `Done.` (optional) |
-
-**No** Approve intake / frame / plan / decompose — agent handles those silently.
-
----
-
-## Install the skill (once per machine)
-
-```bash
-cd ~/ai-development-system && git pull
-./scripts/install-cli.sh    # installs ai-new, ai-paths, check-cli, setup-ads skill
-source ~/.zshrc             # Mac
-```
-
-Verify: `check-cli && ai-paths check`
-
----
-
-## vs old flow
-
-| Old | New (/setup-ads) |
-|-----|------------------|
-| Manual `ai-new` then `start` | `/setup-ads` runs ai-new + grill |
-| New used grill-with-docs | New uses **grill-me** (requirements) |
-| Existing ad-hoc | Existing uses **grill-with-docs** (codebase) |
-| User might skip files | Always creates OS files + CONTEXT |
-
----
-
-## References
-
-| Doc | Topic |
-|-----|-------|
-| [MULTI-MACHINE.md](./MULTI-MACHINE.md) | Mac + Ubuntu paths |
-| [PROJECT-KICKOFF.md](./PROJECT-KICKOFF.md) | After intake |
-| [BUG-FIX.md](./BUG-FIX.md) | Bugs (separate flow) |
+- Installation: [GETTING-STARTED.md](./GETTING-STARTED.md)
+- Kickoff modes: [PROJECT-KICKOFF.md](./PROJECT-KICKOFF.md)
+- Batch server: [AFK-TASK-RUN.md](./AFK-TASK-RUN.md)
+- Bug reports: [BUG-FIX.md](./BUG-FIX.md)

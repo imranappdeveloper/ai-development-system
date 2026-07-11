@@ -45,6 +45,15 @@ for doc in docs/STANDALONE.md docs/USER-FLOW.md docs/REQUIREMENT-CHECK.md docs/S
 done
 ok "core SSOT docs present"
 
+# Secondary guides must route workflow policy to USER-FLOW instead of duplicating it.
+for guide in docs/GETTING-STARTED.md docs/SETUP-ADS.md docs/PROJECT-KICKOFF.md docs/STANDALONE.md docs/TEAM-ONBOARDING.md; do
+  if grep -qF 'Workflow SSOT: [USER-FLOW.md]' "$ROOT/$guide"; then
+    ok "workflow SSOT routed: $guide"
+  else
+    die "$guide must link to USER-FLOW.md as the workflow SSOT"
+  fi
+done
+
 # 5. CLI scripts executable
 for s in install-cli.sh check-cli.sh check-integration.sh ads-preflight.sh new-project.sh task-run.sh task-run-server.sh \
   task-run-poll.sh setup-task-run.sh setup-graphify.sh sync-project.sh \

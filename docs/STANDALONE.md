@@ -2,6 +2,8 @@
 
 **This repository is the only source of truth** for AI Dev OS operations. No external skill packs, agent-skill repos, or third-party paths are required.
 
+**Workflow SSOT: [USER-FLOW.md](./USER-FLOW.md).** This document owns deployment boundaries and runtime dependencies only.
+
 ---
 
 ## What lives here (SSOT)
@@ -53,7 +55,7 @@ check-cli
 
 ---
 
-## Per-project setup (all from this OS)
+## Per-project binding
 
 ```bash
 cd /path/to/your-project
@@ -61,14 +63,7 @@ ai-new                    # bind AGENTS.md, ai-dev-os.yaml
 /setup-ads                # in Grok chat
 ```
 
-Inside `/setup-ads`:
-
-1. `check-cli`
-2. `ai-new`
-3. `/setup-project-agents` → `docs/agents/` (issue tracker, labels, standards)
-4. Grill → choose **Start coding** for one coherent task or **Start AFK** for a multi-task batch
-
-All skills invoked are in `skills/MANIFEST.yaml`.
+`/setup-ads` establishes project context; [USER-FLOW.md](./USER-FLOW.md) owns subsequent execution. All invoked skills are listed in `skills/MANIFEST.yaml`.
 
 ---
 

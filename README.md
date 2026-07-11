@@ -15,7 +15,15 @@ A vendor-agnostic **AI Development Operating System** — workflows, playbooks, 
 
 ## Quick Start
 
-**New or existing project?** `/setup-ads` (after one-time `install-cli.sh`):
+| Intent | Start here |
+|--------|------------|
+| Install on a machine | [Getting Started](./docs/GETTING-STARTED.md) |
+| Bind or establish project context | `/setup-ads` — [command guide](./docs/SETUP-ADS.md) |
+| Begin a later work session | `/ads` |
+| Report broken behavior | `Bug Fix: …` — [bug guide](./docs/BUG-FIX.md) |
+| Understand coding versus AFK | [User Flow](./docs/USER-FLOW.md) |
+
+After one-time `install-cli.sh`:
 
 ```bash
 # From any folder — creates ./my-app here:
@@ -27,16 +35,7 @@ cd my-app && ai-new && grok
 # chat: /setup-ads
 ```
 
-→ **[docs/SETUP-ADS.md](./docs/SETUP-ADS.md)** — bind + grill (new / existing).  
-**Bug fix?** → **[docs/BUG-FIX.md](./docs/BUG-FIX.md)** — `Bug Fix: …` and approve 3 cards.
-
-**Install OS?** → **[docs/GETTING-STARTED.md](./docs/GETTING-STARTED.md)** — one-time setup.  
-**Standalone SSOT?** → **[docs/STANDALONE.md](./docs/STANDALONE.md)** — everything runs from this repo only.
-
-1. Set `AI_DEV_OS_HOME` to this repository
-2. Follow [Getting Started](./docs/GETTING-STARTED.md) — intake → gates → `work/` artifacts
-3. Read [FOUNDATION.md](./FOUNDATION.md) — freeze manifest
-4. Browse [INDEX.md](./INDEX.md) — full catalog
+The canonical interaction policy is [docs/USER-FLOW.md](./docs/USER-FLOW.md). Specialized guides link to it rather than redefining the workflow.
 
 ---
 
