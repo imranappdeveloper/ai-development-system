@@ -19,7 +19,7 @@
 | **Always options** | End questions with **A / B / C** (and your recommendation) |
 | **One question** | One question per message; wait for answer |
 | **Spec & planning** | Full planning is conditional; clear direct tasks do not require intake, discovery, PRD, issues, or a lock doc |
-| **Coding gate** | One coherent task or bug: **Start coding** + `/tdd`. Multi-task batch: **Start AFK** + `/task-run` |
+| **Coding gate** | **Start coding** authorizes changes; `/implement` explicitly starts Matt implementation. **Start AFK** starts ADS batch execution |
 | **Simple names** | Use *understand → plan → code* — not intake/frame/decompose |
 
 ---
@@ -29,8 +29,8 @@
 ### Interactive (human in chat)
 
 ```
-understand → choose planning depth → choose lane ─┬─ direct: Start coding → test → done
-     ↑            ↑                         └─ batch: Start AFK → PRs → done
+understand → choose planning depth → choose lane ─┬─ direct: Start coding → /implement → done
+     ↑            ↑                         └─ batch: /to-tickets → Start AFK → PRs
  requirement     full planning only
     check         when justified
 ```
@@ -44,12 +44,12 @@ Use the direct lane when all are true:
 - No useful parallel execution
 - One result can be verified and handed back in this chat
 
-Show the agreed change and ask for **Start coding**. After authorization, load `/tdd`, implement, verify, and give a short done summary. Do not publish issues merely to satisfy process.
+Show the agreed change and ask for **Start coding**. After authorization, resolve the `implement` capability and show **Next: run `/implement`**. Matt's implementation flow owns TDD and code review. Do not publish tickets merely to satisfy process.
 
 The lean direct sequence is:
 
 ```text
-requirement check → targeted inspection → short plan → Start coding → TDD → done
+requirement check → targeted inspection → short plan → Start coding → /implement → done
 ```
 
 Escalate to full planning when any of these applies:
@@ -133,9 +133,7 @@ C) Not yet
 I recommend A because this is one coherent task with no useful parallel split.
 ```
 
-For a batch, run **`/plan-to-issue-v2`** and show the overview:
-
-Run **`/plan-to-issue-v2`** (default). Show **overview only**:
+For planned work, explicitly recommend `/to-spec`, then `/to-tickets`. After approved tickets exist, show the ADS batch overview:
 
 ```text
 Buy-now — agreed changes:
@@ -192,7 +190,7 @@ C) Need one more detail — <question>
 I recommend A.
 ```
 
-4. **Start coding** → implement + verify
+4. **Start coding** → explicitly recommend `/implement` → implement + verify
 5. Short done summary
 
 Max **2** user decision points per bug: plan options + Start coding.

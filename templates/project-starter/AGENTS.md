@@ -73,26 +73,29 @@ When the user mentions a **screen**, **page**, **route**, tab, or **visible UI t
 <!-- /ADS-BLOCK:resolve-screen -->
 
 <!-- ADS-BLOCK:skills-source -->
-## Skills — project bundle only
+## Skills — Matt engineering core
 
-Load skills from **`$AI_DEV_OS_HOME/skills/<name>/SKILL.md`** — see **`skills/MANIFEST.yaml`**.
+**Matt Pocock skills are the engineering core.** Use the installed, pinned `mattpocock/skills` versions for setup, grilling, specs, tickets, implementation, TDD, diagnosis, and code review.
 
-| Never | Always |
-|-------|--------|
-| `~/.agent-skills/shared/` | `$AI_DEV_OS_HOME/skills/` |
-| External skill paths | Bundled manifest skills |
+| Kind | Policy |
+|------|--------|
+| User-invoked orchestrators | Run explicitly: setup, grill, `to-spec`, `to-tickets`, `implement` |
+| Model-invoked disciplines | Preserve upstream composition: TDD, diagnosis, code review, prototype, domain modeling |
+| ADS-local skills | Compatibility/infrastructure only during migration; see `docs/MATT-POCOCK-MIGRATION.md` |
 
-`install-cli.sh` symlinks `~/.grok/skills/` + `~/.gemini/config/skills/` → `$AI_DEV_OS_HOME/skills/` for slash commands (grok + agy). **SSOT is the OS repo**.
+Do not maintain duplicate engineering workflows in both systems. `skills/MANIFEST.yaml` records the migration source, retained utilities, and compatibility list.
+
+Before recommending a stage, run `resolve-skill-capability.sh <capability>`. If available, show the explicit Matt command (for example `/to-spec`, `/to-tickets`, `/implement`). If missing, show installation guidance and stop that stage; never silently fall back to a duplicate ADS engineering skill.
 <!-- /ADS-BLOCK:skills-source -->
 
 <!-- ADS-BLOCK:agent-skills -->
 ## Agent skills
 
-Configured by **`/setup-project-agents`** during `/setup-ads` (Phase 1.5). See `docs/agents/`.
+Configure with **`/setup-matt-pocock-skills`**. See `docs/agents/`.
 
 ### Issue tracker
 
-_Setup pending — run `/setup-project-agents`._ See `docs/agents/issue-tracker.md`.
+_Setup pending — run `/setup-matt-pocock-skills`._ See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
@@ -135,12 +138,12 @@ Follow **`$AI_DEV_OS_HOME/docs/USER-FLOW.md`** — SSOT for how you talk to the 
 |-------|-----------|---------------------|
 | **Understand** | Restatement + options only at forks | requirement check + targeted context |
 | **Spec** | Only when risk or scope requires it | lock doc / discovery / PRD as needed |
-| **Tasks** | Direct plan or short batch list + A/B/C | classify by execution size |
-| **Code** | **Start coding** (one coherent task) or **Start AFK** (multi-task batch) | `/tdd` or `/task-run` |
+| **Tasks** | Direct plan or short batch list + A/B/C | explicitly recommend `/to-spec` or `/to-tickets` when needed |
+| **Code** | **Start coding** (authorization), then explicit `/implement`; or **Start AFK** for a batch | Matt `implement` or ADS `/task-run` |
 
 **Direct lane:** one coherent task, a few related files, no useful parallelism → **Start coding** in the current chat. **Batch lane:** independently executable tasks or multiple PRs → **Start AFK** + `/task-run`.
 
-**Lean direct path:** for a clear task on a bound project, do requirement check → inspect only relevant context → show a short plan → **Start coding** → `/tdd` → done. Do not create intake, discovery, PRD, issue, or requirement-lock artifacts unless ambiguity, multiple journeys, architectural impact, or batch execution makes them useful.
+**Lean direct path:** requirement check → relevant context → short plan → **Start coding** authorization → explicitly recommend `/implement` → Matt TDD + code review → done. Do not create planning artifacts unless ambiguity, multiple journeys, architectural impact, or batch execution makes them useful.
 
 **Never** ask user to read spec documents. Never implement without the selected coding gate.
 <!-- /ADS-BLOCK:user-flow -->
@@ -198,18 +201,18 @@ End session: `observe-event.sh run-end` on **`Done.`** or AFK handoff.
 4. Alignment summary → **`yes`**
 5. For kickoff or complex work, run needed spec/planning silently — no Approve intake / frame / plan
 6. For a clear one-task request on a bound project, use the **Lean direct path**; full planning is conditional
-7. One coherent task → **Start coding** + `/tdd`; multi-task batch → requirement lock + `/plan-to-issue-v2` + **Start AFK**
+7. One coherent task → **Start coding** + explicit `/implement`; planned work → explicit `/to-spec` and `/to-tickets`; multi-task execution → **Start AFK**
 <!-- /ADS-BLOCK:setup-ads-behavior -->
 
 <!-- ADS-BLOCK:implementation-tdd -->
 ### Implementation (code)
 
-**Direct:** one coherent task or bug in the current chat after **Start coding**. **Batch:** only in `/task-run` after **Start AFK**.
+**Direct:** **Start coding** authorizes changes; explicit `/implement` starts Matt's implementation workflow. **Batch:** `/task-run` starts only after **Start AFK**.
 
-1. Load **`$AI_DEV_OS_HOME/skills/tdd/SKILL.md`**
-2. Per **task**: one failing test → minimal code → pass → refactor
-3. Never horizontal "all tests then all code"
-4. Record H-IMPLEMENT internally when user said Start coding
+1. Resolve `implement`; if missing, stop with install guidance
+2. User invokes `/implement` explicitly
+3. Matt `implement` composes TDD and code review using its upstream invocation policy
+4. ADS records only authorization and handoff state
 <!-- /ADS-BLOCK:implementation-tdd -->
 
 <!-- ADS-BLOCK:os-status-footer -->

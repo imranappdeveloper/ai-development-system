@@ -102,6 +102,25 @@ if [[ -f "$MANIFEST" ]]; then
   done < <(awk '/^required:/{p=1;next} /^[a-zA-Z#]/{if(p&&$1!="required:")p=0} p && /^  - /{gsub(/^  - /,""); print}' "$MANIFEST")
 fi
 
+# Matt engineering capabilities are external and pinned. Missing capabilities
+# are visible warnings during migration, never silent legacy fallbacks.
+if [[ -x "$_h/scripts/resolve-skill-capability.sh" ]]; then
+  while IFS= read -r capability; do
+    [[ -z "$capability" ]] && continue
+    if "$_h/scripts/resolve-skill-capability.sh" "$capability" >/dev/null 2>&1; then
+      _ok "Matt capability: $capability"
+    else
+      _warn "Matt capability missing: $capability"
+    fi
+  done < <(awk '
+    /^capabilities:/ { in_capabilities=1; next }
+    in_capabilities && /^[a-zA-Z_]/ { in_capabilities=0 }
+    in_capabilities && /^  [a-z-]+:/ { gsub(/:/, "", $1); print $1 }
+  ' "$MANIFEST")
+else
+  _warn "Matt capability resolver missing"
+fi
+
 # ~/.local/bin on PATH
 if [[ ":${PATH}:" == *":${HOME}/.local/bin:"* ]]; then
   _ok "~/.local/bin on PATH"

@@ -17,6 +17,17 @@ echo ""
 [[ -f "$MANIFEST" ]] || die "skills/MANIFEST.yaml missing"
 ok "MANIFEST.yaml present"
 
+# Matt-core migration policy must be explicit before legacy skills are retired.
+grep -qF 'engineering_source: mattpocock/skills' "$MANIFEST" \
+  && ok "Matt Pocock engineering source declared" \
+  || die "skills/MANIFEST.yaml missing Matt Pocock engineering source"
+[[ -f "$ROOT/docs/MATT-POCOCK-MIGRATION.md" ]] \
+  && ok "Matt migration inventory present" \
+  || die "docs/MATT-POCOCK-MIGRATION.md missing"
+grep -qF 'Matt Pocock skills are the engineering core' "$ROOT/templates/project-starter/AGENTS.md" \
+  && ok "project template routes engineering to Matt skills" \
+  || die "project template missing Matt engineering-core policy"
+
 # 2. All manifest skills bundled
 while IFS= read -r skill; do
   [[ -z "$skill" ]] && continue
@@ -64,6 +75,17 @@ for s in install-cli.sh check-cli.sh check-integration.sh ads-preflight.sh new-p
   [[ -x "$ROOT/scripts/$s" ]] || die "not executable: scripts/$s"
 done
 ok "CLI scripts executable"
+
+for s in resolve-skill-capability.sh test-resolve-skill-capability.sh; do
+  [[ -x "$ROOT/scripts/$s" ]] || die "not executable: scripts/$s"
+done
+ok "Matt capability resolver executable"
+
+if "$ROOT/scripts/test-resolve-skill-capability.sh" >/dev/null 2>&1; then
+  ok "test-resolve-skill-capability.sh"
+else
+  die "test-resolve-skill-capability.sh failed"
+fi
 
 if "$ROOT/scripts/test-task-run-session.sh" >/dev/null 2>&1; then
   ok "test-task-run-session.sh"

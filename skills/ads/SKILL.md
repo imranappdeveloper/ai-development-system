@@ -128,13 +128,13 @@ Next: <inferred skill> | pick: grill / plan / bug / Start coding
 
 | User intent in message | Continue into |
 |------------------------|---------------|
-| plan, feature, grill, MVP, `/grill-me` | `/grill-me` or `/grill-with-docs` |
-| publish issues, `/plan-to-issue-v2` | `/plan-to-issue-v2` |
+| plan, feature, grill, MVP | Resolve `grill`; recommend `/grill-with-docs` explicitly |
+| publish spec or tickets | Resolve `spec` or `tickets`; recommend `/to-spec` or `/to-tickets` explicitly |
 | `Bug Fix:`, `bug:`, broken/failing | `/triage` → `/diagnose` |
-| implement, fix, build, Start coding | Appropriate skill after user says **Start coding** |
+| implement, fix, build, Start coding | Resolve `implement`; after authorization recommend `/implement` explicitly |
 | `/ads` only (no intent) | Ask once: grill, plan, bug fix, or Start coding |
 
-Classify by execution shape. For one clear, coherent task, use the lean direct path: requirement check → targeted inspection → short plan → **Start coding** → `/tdd`; do not create intake, discovery, PRD, issue, or lock artifacts without a concrete need. Independently executable tasks or multiple PRs go to requirement lock → `/plan-to-issue-v2` → **Start AFK**.
+Classify by execution shape. Direct work uses **Start coding** → explicit `/implement`. Planned work uses explicit `/to-spec` → `/to-tickets`. Independently executable tickets may then enter ADS **Start AFK** execution. Missing Matt capabilities stop the stage with install guidance; never silently use a legacy engineering duplicate.
 
 ---
 

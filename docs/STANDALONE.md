@@ -1,6 +1,6 @@
-# Standalone — Single Source of Truth
+# Runtime Sources and Portability
 
-**This repository is the only source of truth** for AI Dev OS operations. No external skill packs, agent-skill repos, or third-party paths are required.
+This repository is the source of truth for ADS configuration, scripts, compatibility skills, and project bindings. Pinned `mattpocock/skills` is the engineering-workflow source during the staged migration.
 
 **Workflow SSOT: [USER-FLOW.md](./USER-FLOW.md).** This document owns deployment boundaries and runtime dependencies only.
 
@@ -12,16 +12,15 @@
 |-------|------|---------|
 | User flows | `docs/` | How users and agents interact |
 | Usage feedback | `docs/USAGE-FEEDBACK.md` | Telemetry, snapshots, `/feedback`, `/usage-report` |
-| Bundled skills | `skills/` + `skills/MANIFEST.yaml` | All slash-command skills |
+| Engineering skills | Pinned `mattpocock/skills` | Setup, grill, spec, tickets, implementation, engineering disciplines |
+| Compatibility skills | `skills/` + `skills/MANIFEST.yaml` | Temporary rollback surface during migration |
 | Playbooks | `playbooks/` | Internal agent specs (users never read) |
 | Workflows | `workflows/` | Phase DAGs, routing, gates |
 | Templates | `templates/` | Project binding, artifacts |
 | CLI | `scripts/` | `install-cli`, `ai-new`, `sync-project`, `observe`, `check-cli`, `task-run` |
 | Standards | `standards/` | Engineering rules |
 
-**Agents load skills from:** `$AI_DEV_OS_HOME/skills/<name>/SKILL.md`
-
-**Never load from:** `~/.agent-skills/`, external git repos, or copied skill packs.
+**Agents use:** installed Matt engineering skills plus the retained ADS utilities listed in `skills/MANIFEST.yaml`. Do not use both implementations of the same engineering workflow.
 
 ---
 
@@ -67,7 +66,7 @@ ai-new                    # bind AGENTS.md, ai-dev-os.yaml
 
 ---
 
-## Verify standalone
+## Verify runtime
 
 ```bash
 ./scripts/verify-standalone.sh   # no external skill refs; manifest complete

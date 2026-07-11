@@ -80,7 +80,8 @@ ads_block_present() {
     path-resolution)    grep -qF 'Path resolution (Mac / Ubuntu' "$file" \
                         || grep -qF 'env:AI_DEV_OS_HOME' "$file" ;;
     requirement-check)  grep -qF 'REQUIREMENT-CHECK.md' "$file" ;;
-    skills-source)      grep -qF 'skills/MANIFEST.yaml' "$file" ;;
+    skills-source)      grep -qF 'skills/MANIFEST.yaml' "$file" \
+                        && grep -qF 'Matt Pocock skills are the engineering core' "$file" ;;
     agent-skills)       grep -qF 'docs/agents/issue-tracker.md' "$file" \
                         || grep -qF 'Agent skills' "$file" ;;
     afk-task-run)       grep -qF 'AFK-TASK-RUN.md' "$file" ;;
@@ -173,8 +174,8 @@ for block in "${optional_blocks[@]}"; do
   fi
 done
 
-if grep -qF '_Setup pending — run `/setup-project-agents`._' "$agents" 2>/dev/null; then
-  _warn "agent-skills block still has setup placeholder — run: /setup-project-agents"
+if grep -qE '_Setup pending — run `/(setup-project-agents|setup-matt-pocock-skills)`\._' "$agents" 2>/dev/null; then
+  _warn "agent-skills block still has setup placeholder — run: /setup-matt-pocock-skills"
 fi
 
 # --- docs/agents/ ---

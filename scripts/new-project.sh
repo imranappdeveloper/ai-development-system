@@ -113,7 +113,8 @@ ads_block_present() {
     path-resolution)    grep -qF 'Path resolution (Mac / Ubuntu' "$file" \
                         || grep -qF 'env:AI_DEV_OS_HOME' "$file" ;;
     requirement-check)  grep -qF 'REQUIREMENT-CHECK.md' "$file" ;;
-    skills-source)    grep -qF 'skills/MANIFEST.yaml' "$file" ;;
+    skills-source)    grep -qF 'skills/MANIFEST.yaml' "$file" \
+                      && grep -qF 'Matt Pocock skills are the engineering core' "$file" ;;
     agent-skills)       grep -qF 'docs/agents/issue-tracker.md' "$file" \
                         || grep -qF 'Agent skills' "$file" ;;
     afk-task-run)       grep -qF 'AFK-TASK-RUN.md' "$file" ;;

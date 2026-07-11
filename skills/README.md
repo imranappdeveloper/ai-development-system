@@ -1,5 +1,7 @@
 # Bundled Skills — AI Dev OS
 
+> Migration compatibility bundle: new engineering workflows use pinned `mattpocock/skills`. Local skills remain until the matching migration gate passes; ADS infrastructure utilities may be retained as CLI commands.
+
 **SSOT:** `$AI_DEV_OS_HOME/skills/<name>/SKILL.md`  
 **Manifest:** [MANIFEST.yaml](./MANIFEST.yaml)  
 **Install:** `./scripts/install-cli.sh` symlinks to `~/.grok/skills/` and `~/.gemini/config/skills/` for slash-command discovery (grok + agy).

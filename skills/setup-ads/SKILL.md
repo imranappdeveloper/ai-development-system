@@ -11,11 +11,11 @@ description: >
 
 Bind **AI Development OS** to a project folder, align with the user via grilling, write `CONTEXT.md` + OS files, then choose the lightest planning and execution path justified by the work.
 
-**User never reads playbooks or spec files.** One question at a time with **A/B/C options** at forks. One coherent task or bug: **Start coding** → `/tdd` in this chat. Multi-task batch: **Start AFK** → `/task-run`. End every reply with OS status footer — `$AI_DEV_OS_HOME/docs/OS-STATUS-FOOTER.md`.
+**User never reads playbooks or spec files.** One question at a time with **A/B/C options** at forks. One coherent task or bug: **Start coding** → explicit `/implement`. Multi-task batch: **Start AFK** → retained ADS `/task-run`. End every reply with OS status footer — `$AI_DEV_OS_HOME/docs/OS-STATUS-FOOTER.md`.
 
 **User interaction SSOT:** `$AI_DEV_OS_HOME/docs/USER-FLOW.md`  
 **Requirement check:** `$AI_DEV_OS_HOME/docs/REQUIREMENT-CHECK.md`  
-**Skills SSOT:** `$AI_DEV_OS_HOME/skills/` — never `~/.agent-skills/`
+**Engineering skills:** pinned `mattpocock/skills`. **ADS utilities and compatibility:** `$AI_DEV_OS_HOME/skills/`. Resolve stages through `resolve-skill-capability.sh`.
 
 ---
 
@@ -39,7 +39,7 @@ Or: `$AI_DEV_OS_HOME/scripts/check-cli.sh`
 | `ai-new` | on PATH or under OS scripts | **stop** |
 | `ai-paths` | on PATH or under OS scripts | **stop** |
 | `setup-ads` skill | `$AI_DEV_OS_HOME/skills/setup-ads/SKILL.md` | **stop** |
-| `setup-project-agents` | `$AI_DEV_OS_HOME/skills/setup-project-agents/SKILL.md` | **stop** |
+| Matt setup capability | `resolve-skill-capability.sh setup` | **stop** and show install guidance if missing |
 | `setup-task-run` | `$AI_DEV_OS_HOME/skills/setup-task-run/SKILL.md` | **stop** |
 | `task-run` | `$AI_DEV_OS_HOME/skills/task-run/SKILL.md` | **stop** |
 | `sync-project` | `$AI_DEV_OS_HOME/skills/sync-project/SKILL.md` | warn if missing |
@@ -100,16 +100,16 @@ Then optionally: `ai-paths sync`
 
 ---
 
-## Phase 1.5 — Project agent config (`/setup-project-agents`)
+## Phase 1.5 — Project agent config (`/setup-matt-pocock-skills`)
 
-**Required** before `/plan-to-issue-v2`, `/to-issues`, or `/task-run`.
+**Required** before `/to-spec`, `/to-tickets`, `/implement`, or `/task-run`.
 
-Load: `$AI_DEV_OS_HOME/skills/setup-project-agents/SKILL.md`
+Run `resolve-skill-capability.sh setup`. If available, tell the user: **Next: run `/setup-matt-pocock-skills`**. Resume setup after that explicit command completes.
 
 | Project state | Action |
 |---------------|--------|
-| No `docs/agents/issue-tracker.md` | Full `/setup-project-agents` |
-| `docs/agents/` exists | `/setup-project-agents --detect-only` |
+| No `docs/agents/issue-tracker.md` | Explicit `/setup-matt-pocock-skills` |
+| `docs/agents/` exists and matches current tracker/domain layout | Continue; rerun setup only when configuration changes |
 
 **Team default (GitHub remote):** propose GitHub + default triage labels (`ready-for-agent`, `in-progress`, `done`, `needs-info`; optional legacy `pr-open`). Confirm with **A/B/C** — one section at a time per the skill (tracker → labels → domain → engineering standards).
 
@@ -275,12 +275,12 @@ After alignment, assess whether full planning is useful.
 Use the **lean direct path** when the next change is one clear task with a few related files and no unresolved product or architecture decision:
 
 ```text
-requirement check → targeted inspection → short plan → Start coding → /tdd → done
+requirement check → targeted inspection → short plan → Start coding → /implement → done
 ```
 
 Do not create intake, discovery, PRD, issue, or requirement-lock artifacts for that path.
 
-Run the needed planning playbooks internally when requirements are ambiguous, multiple journeys are affected, an architectural/data/security decision must be recorded, or batch execution is expected. **Only interrupt user** at a real fork; use **A/B/C + recommendation**.
+When a durable specification is justified, resolve `spec` and recommend `/to-spec` explicitly. For multiple implementation slices, resolve `tickets` and recommend `/to-tickets` explicitly. **Only interrupt user** at a real fork; use **A/B/C + recommendation**.
 
 Do **not** ask Approve intake / frame / plan.
 
@@ -292,8 +292,8 @@ After the requirement check and any justified planning artifacts, classify the w
 
 | Shape | Action |
 |-------|--------|
-| One coherent task, few related files, no useful parallelism | Show a short plan → ask for **Start coding** → `/tdd` in this chat; no lock doc required |
-| Independently executable tasks, useful parallelism, or multiple PRs | Write/update the requirement lock → `/plan-to-issue-v2` → show batch overview → **Start AFK** |
+| One coherent task, few related files, no useful parallelism | Short plan → **Start coding** → explicit `/implement`; no lock doc required |
+| Independently executable tasks, useful parallelism, or multiple PRs | Explicit `/to-spec` if needed → explicit `/to-tickets` → batch overview → **Start AFK** |
 
 Do not publish issues solely to satisfy process. For the batch lane, show:
 
@@ -316,7 +316,7 @@ C) Not yet — change something
 | **B** | Adjust tasks or choose grok/agy; show overview again |
 | **C — scope change** | Re-grill affected screens; show overview again |
 
-User never reads issue bodies or lock doc unless they ask. **Do not** use `/to-issues` or manual decompose. **Do not** use `--execute` or `--auto --lean` unless user explicitly requests legacy autonomous planning.
+User never reads ticket bodies or internal planning artifacts unless they ask. Use explicit `/to-tickets`; do not silently run legacy decomposition.
 
 ---
 

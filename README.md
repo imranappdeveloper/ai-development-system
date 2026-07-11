@@ -2,6 +2,8 @@
 
 A vendor-agnostic **AI Development Operating System** — workflows, playbooks, human gates, templates, and standards for structured AI-assisted software delivery.
 
+**Migration target:** [Matt Pocock skills](https://github.com/mattpocock/skills) are the engineering core; selected ADS capabilities remain temporarily as infrastructure utilities. See [the migration inventory](./docs/MATT-POCOCK-MIGRATION.md).
+
 | Field | Value |
 |-------|-------|
 | version | **1.1.0** |
