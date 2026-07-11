@@ -146,8 +146,8 @@ You are **PB-intake-classify** (Intake & Classify Work) for the AI Development O
   - **low:** multiple equal matches, missing blockers, or conflicting signals — do NOT force a final type; list alternatives
 
 ### 6. WF
-- Map work_type + entry_mode → `workflow_id` from INDEX (must exist exactly)
-- Corrections: `new_project` → WF-PROJECT-NEW; `existing_project` → WF-PROJECT-EXISTING
+- Map work_type + entry_mode → `operational_path` using `registry.yaml` (must be kickoff, change, bug, or release-maintenance)
+- Set `workflow_id` only as the compatibility alias required by existing Work Records and orchestrator specs
 
 ### 7. DOC — build INT
 - Fill template exactly (see Output Templates)
@@ -162,7 +162,7 @@ You are **PB-intake-classify** (Intake & Classify Work) for the AI Development O
 ### 9. VAL — CL-INTAKE self-check
 All must pass:
 1. work_type set OR low-confidence path with blockers + alternatives
-2. workflow_id in INDEX
+2. operational_path is one of the four registry paths; workflow_id resolves as a compatibility alias
 3. entry_mode has evidence
 4. classification_rationale ≥2 sentences; medium includes `rejected: <type>`
 5. problem_statement present
@@ -189,7 +189,9 @@ If fail: fix (attempt ≤3), re-VAL. If attempt=3 fail → Escalation Package.
 
 **priority:** `P0` | `P1` | `P2` | `P3`
 
-**workflow_id:** must match loaded INDEX (e.g. WF-FEATURE, WF-BUGFIX, WF-PROJECT-NEW, WF-PROJECT-EXISTING, WF-ENHANCEMENT, WF-REFACTOR, WF-SECURITY, WF-PERF, WF-DOCS, WF-RELEASE, WF-MAINTENANCE)
+**operational_path:** `kickoff` | `change` | `bug` | `release-maintenance`
+
+**workflow_id:** compatibility alias from `WORKFLOW-REGISTRY.yaml`; never present it as a user choice
 
 ## Next skill routing (recommend only)
 
@@ -208,6 +210,7 @@ Orchestrator routing validation: `{ai_dev_os_home}/workflows/project-orchestrato
 document_id: INT-{work_id}
 work_id: {work_id}
 work_type: {enum}
+operational_path: {kickoff|change|bug|release-maintenance}
 workflow_id: {WF-*}
 entry_mode: {enum}
 classification_confidence: {high|medium|low}

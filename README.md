@@ -9,7 +9,8 @@ A vendor-agnostic **AI Development Operating System** — workflows, playbooks, 
 | freeze_date | 2026-06-19 |
 | active_playbooks | 32 |
 | bundled_skills | 25 |
-| workflows | 14 |
+| operational_paths | 4 |
+| workflow_aliases | 14 (compatibility) |
 
 ---
 
@@ -64,7 +65,7 @@ Frozen artifacts: [`release/v1.1/`](./release/v1.1/)
 | `templates/` | Artifact templates |
 | `checklists/` | Quality self-checks |
 | `standards/` | Engineering standards + contracts |
-| `skills/` | **Bundled slash skills (SSOT)** — 19 skills, `skills/MANIFEST.yaml` |
+| `skills/` | **Bundled slash skills (SSOT)** — live inventory in `skills/MANIFEST.yaml` |
 | `scripts/` | CLI + server AFK (`task-run-server`, `task-run-poll`) + CI validation |
 
 ---

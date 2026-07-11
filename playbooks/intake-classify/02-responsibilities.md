@@ -29,7 +29,7 @@ Must execute on every invocation. Failure to complete any primary responsibility
 | P1 | **Parse raw input** | Extract title, requester, problem statement, urgency signals from unstructured input | Key fields identified or marked `unknown` with blocker |
 | P2 | **Detect entry mode** | Determine `new_project` \| `existing_project` \| `normal` from input + project existence | `entry_mode` proposed with evidence |
 | P3 | **Classify work type** | Map input to one SDLC work type (see §Work Type Enum) | `work_type` proposed with rationale |
-| P4 | **Select workflow** | Propose `workflow_id` from OS catalog matching work type + entry mode | `workflow_id` proposed; exists in OS index |
+| P4 | **Select operational path** | Route publicly to kickoff, change, bug, or release-maintenance; retain `workflow_id` as a compatibility alias | Path is valid; alias resolves in the OS registry |
 | P5 | **Document classification rationale** | Explain why this type/workflow fits; note rejected alternatives | Rationale section complete in intake record |
 | P6 | **Declare confidence** | Set `classification_confidence`: `high` \| `medium` \| `low` | Confidence set per §Confidence Rules |
 | P7 | **Produce intake record (INT)** | Draft persistable intake artifact linked to Work Record | INT complete per required fields (§Required Documents) |
@@ -41,19 +41,12 @@ Must execute on every invocation. Failure to complete any primary responsibility
 
 Agent must classify to exactly one:
 
-| work_type | Typical workflow_id |
-|-----------|---------------------|
-| `new_project` | WF-PROJECT-NEW |
-| `existing_project` | WF-PROJECT-EXISTING |
-| `feature` | WF-FEATURE |
-| `enhancement` | WF-ENHANCEMENT |
-| `bugfix` | WF-BUGFIX |
-| `refactor` | WF-REFACTOR |
-| `security` | WF-SECURITY |
-| `performance` | WF-PERF |
-| `documentation` | WF-DOCS |
-| `release` | WF-RELEASE |
-| `maintenance` | WF-MAINTENANCE |
+| work_type | Operational path |
+|-----------|------------------|
+| `new_project`, `existing_project` | kickoff |
+| `feature`, `enhancement`, `refactor`, `security`, `performance`, `documentation` | change |
+| `bugfix` | bug |
+| `release`, `maintenance` | release-maintenance |
 
 ### Confidence Rules
 

@@ -14,6 +14,8 @@ Machine- and human-readable registry for workflows, templates, playbooks, and ch
 | foundation | frozen |
 | active_playbooks | 32 |
 | bundled_skills | 25 |
+| operational_paths | 4 |
+| workflow_aliases | 14 (compatibility) |
 | release_bundle | `release/v1.1/` |
 | prior_release | `release/v1.0/` |
 
@@ -44,7 +46,7 @@ Machine- and human-readable registry for workflows, templates, playbooks, and ch
 | SKILL-SETUP-ADS | `skills/setup-ads/SKILL.md` | **`/setup-ads`** — ai-new + grill-me (new) or grill-with-docs (existing) |
 | DOC-SETUP-ADS | `docs/SETUP-ADS.md` | User guide for /setup-ads |
 | DOC-START-001 | `docs/GETTING-STARTED.md` | OS install + agent gate reference |
-| DOC-BUGFIX-001 | `docs/BUG-FIX.md` | **Bug fix** — report once, `/triage` + `/diagnose` + 3 approvals |
+| DOC-BUGFIX-001 | `docs/BUG-FIX.md` | **Bug fix** — report once, `/triage` + `/diagnose` + Start coding |
 | DOC-OS-FOOTER-001 | `docs/OS-STATUS-FOOTER.md` | **Compliance footer** — required on every agent response |
 | DOC-MULTI-001 | `docs/MULTI-MACHINE.md` | **Mac + Ubuntu** — portable paths via `AI_DEV_OS_HOME` |
 | DOC-ARCH-001 | `docs/ARCHITECTURE.md` | Clean Architecture layers |
@@ -56,26 +58,18 @@ Machine- and human-readable registry for workflows, templates, playbooks, and ch
 
 ---
 
-## Workflows
+## Operational paths
 
 Engine: `workflows/ENGINE.md` — Registry: `workflows/WORKFLOW-REGISTRY.yaml` — Specs: `workflows/specs/`
 
-| workflow_id | Name | Class | Spec | Terminal |
-|-------------|------|-------|------|----------|
-| WF-PROJECT-NEW | New Project | end-to-end | `workflows/specs/WF-PROJECT-NEW.yaml` | H-PLAN |
-| WF-PROJECT-EXISTING | Existing Project | end-to-end | `workflows/specs/WF-PROJECT-EXISTING.yaml` | H-FRAME |
-| WF-DISCOVERY | Discovery / Research | slice | `workflows/specs/WF-DISCOVERY.yaml` | H-FRAME |
-| WF-PRD | PRD | slice | `workflows/specs/WF-PRD.yaml` | H-PLAN |
-| WF-FEATURE | Feature | end-to-end | `workflows/specs/WF-FEATURE.yaml` | H-SHIP |
-| WF-ENHANCEMENT | Enhancement | end-to-end | `workflows/specs/WF-ENHANCEMENT.yaml` | H-PLAN |
-| WF-BUGFIX | Bug Fix | end-to-end | `workflows/specs/WF-BUGFIX.yaml` | H-VERIFY |
-| WF-REFACTOR | Refactor | end-to-end | `workflows/specs/WF-REFACTOR.yaml` | H-PLAN |
-| WF-TESTING | Testing | slice | `workflows/specs/WF-TESTING.yaml` | H-VERIFY |
-| WF-RELEASE | Release | operate | `workflows/specs/WF-RELEASE.yaml` | H-OPERATE |
-| WF-MAINTENANCE | Maintenance | operate | `workflows/specs/WF-MAINTENANCE.yaml` | H-OPERATE |
-| WF-SECURITY | Security | end-to-end | `workflows/specs/WF-SECURITY.yaml` | H-PLAN |
-| WF-PERF | Performance | end-to-end | `workflows/specs/WF-PERF.yaml` | H-PLAN |
-| WF-DOCS | Documentation | end-to-end | `workflows/specs/WF-DOCS.yaml` | H-PLAN |
+| Path | Use | Compatibility workflow IDs |
+|------|-----|----------------------------|
+| Kickoff | Establish new/existing project context | WF-PROJECT-NEW, WF-PROJECT-EXISTING |
+| Change | Features, enhancements, refactors, tests, docs, research/planning | WF-DISCOVERY, WF-PRD, WF-FEATURE, WF-ENHANCEMENT, WF-REFACTOR, WF-TESTING, WF-SECURITY, WF-PERF, WF-DOCS |
+| Bug | Reproduce, diagnose, fix, regression-test | WF-BUGFIX |
+| Release / Maintenance | Ship and operate | WF-RELEASE, WF-MAINTENANCE |
+
+The `WF-*` IDs are retained for frozen specs, phase DAGs, historical artifacts, and integrations. New user-facing routing uses the four paths above. Security, performance, testing, and documentation are Change modifiers.
 
 ---
 

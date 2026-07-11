@@ -14,6 +14,7 @@
 | **Skills from project** | Load `$AI_DEV_OS_HOME/skills/<name>/SKILL.md` only — see `skills/MANIFEST.yaml` |
 | **No doc handoffs** | Never ask user to read `work/`, PRD, ISS, playbooks, or long summaries |
 | **Planning depth** | Use the lightest durable artifact justified by ambiguity, impact, or execution size |
+| **Operational path** | Route publicly as Kickoff, Change, Bug, or Release/Maintenance; legacy `WF-*` IDs are internal compatibility aliases |
 | **Forks only** | Ask on misalignment, gaps, or related changes — not every UI micro-detail |
 | **Always options** | End questions with **A / B / C** (and your recommendation) |
 | **One question** | One question per message; wait for answer |

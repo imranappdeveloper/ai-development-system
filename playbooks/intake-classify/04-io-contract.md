@@ -490,6 +490,7 @@ correlation_id: optional
 document_id: INT-{work_id}
 work_id: WR-###
 work_type: <enum>
+operational_path: kickoff | change | bug | release-maintenance
 workflow_id: WF-*
 entry_mode: new_project | existing_project | normal
 classification_confidence: high | medium | low

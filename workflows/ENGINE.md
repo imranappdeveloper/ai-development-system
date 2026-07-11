@@ -18,14 +18,16 @@ The workflow engine **routes work** through phased skill sequences under ORCH-PR
 
 ```mermaid
 flowchart LR
-    INT[INT work_type + workflow_id]
+    INT[Requirement check / intake]
+    PATH[4 operational paths]
     IDX[INDEX.md catalog]
     SPEC[workflows/specs/*.yaml]
     PHASES[WF-*/phases.yaml]
     ORCH[ORCH-PROJECT]
     GATES[gates.yaml]
 
-    INT --> ORCH
+    INT --> PATH
+    PATH --> ORCH
     ORCH --> SPEC
     ORCH --> PHASES
     ORCH --> GATES
@@ -36,6 +38,8 @@ flowchart LR
 
 | Concern | SSOT | Consumed by |
 |---------|------|-------------|
+| Public operational routing | `WORKFLOW-REGISTRY.yaml` `operational_paths` | User flow, intake, ORCH-PROJECT |
+| Compatibility workflow aliases | `WORKFLOW-REGISTRY.yaml` `workflows` | Frozen specs, phase DAGs, historical artifacts |
 | Workflow specification | `workflows/specs/WF-*.yaml` | Humans, MS-workflow-review |
 | Execution DAG | `workflows/WF-*/phases.yaml` | ORCH-PROJECT ROUTE step |
 | Skill dependencies | `skill-dependency-graph.yaml` | Planning; phases derived |
@@ -44,40 +48,31 @@ flowchart LR
 
 **Rule:** `phases.yaml` MUST align with its `specs/WF-*.yaml` `execution_sequence`. Spec is normative for inputs/outputs/gates; phases are machine execution.
 
-## 3. Workflow classes
+## 3. Operational paths
 
-| Class | Description | Examples |
-|-------|-------------|----------|
-| **End-to-end** | Full delivery or project lifecycle | WF-FEATURE, WF-PROJECT-NEW |
-| **Slice** | Single phase spine for focused work | WF-DISCOVERY, WF-PRD, WF-TESTING |
-| **Operate** | Run/ship/maintenance | WF-RELEASE, WF-MAINTENANCE |
+| Path | Purpose | Optional modifiers |
+|------|---------|--------------------|
+| **Kickoff** | Establish context for a new or existing project | new, existing |
+| **Change** | Deliver a coherent change or planned batch | security, performance, testing, documentation |
+| **Bug** | Reproduce, diagnose, fix, and regression-test | security/performance when relevant |
+| **Release / Maintenance** | Ship, operate, or maintain the system | release, maintenance |
 
-## 4. Catalog (user-facing → `workflow_id`)
+Modifiers select relevant checks or skills; they do not create another end-to-end user workflow.
 
-| Business name | workflow_id | Class | Terminal gate |
-|---------------|-------------|-------|---------------|
-| New Project | WF-PROJECT-NEW | end-to-end | H-PLAN |
-| Existing Project | WF-PROJECT-EXISTING | end-to-end | H-FRAME |
-| Discovery / Research | WF-DISCOVERY | slice | H-FRAME |
-| PRD | WF-PRD | slice | H-PLAN |
-| Feature | WF-FEATURE | end-to-end | H-SHIP |
-| Enhancement | WF-ENHANCEMENT | end-to-end | H-PLAN |
-| Bug Fix | WF-BUGFIX | end-to-end | H-VERIFY |
-| Refactor | WF-REFACTOR | end-to-end | H-PLAN |
-| Testing | WF-TESTING | slice | H-VERIFY |
-| Release | WF-RELEASE | end-to-end | H-OPERATE |
-| Maintenance | WF-MAINTENANCE | end-to-end | H-OPERATE |
+## 4. Compatibility aliases
 
-**Research** is an alias for **Discovery** — same skill (`PB-discovery-research`), same workflow (`WF-DISCOVERY`).
+Existing `WF-*` IDs remain valid compatibility aliases. The registry maps every alias to one operational path. This preserves frozen specs, phase DAGs, Work Records, and external integrations without exposing 14 routing choices to users.
+
+Discovery and PRD are supporting Change slices. Security, performance, testing, and documentation are Change modifiers. The exact alias table is machine-owned by `WORKFLOW-REGISTRY.yaml`.
 
 ## 5. Lifecycle
 
 ```text
-1. Human/raw_request → PB-intake-classify → INT.workflow_id
-2. H-INTAKE approves workflow_id
-3. ORCH-PROJECT loads specs/WF-{id}.yaml + phases.yaml
-4. For each step: preflight skills/templates/standards → invoke → gate → advance
-5. Terminal: exit_criteria satisfied → ORS done
+1. Human request → requirement check → operational path
+2. Choose lean direct execution or full planning by ambiguity, impact, and execution size
+3. Direct work runs the relevant skill/TDD without selecting a legacy workflow alias
+4. Full/batch work may select a compatibility `WF-*` alias and load its frozen spec + phase DAG
+5. Execute relevant checks/skills → verify → done
 ```
 
 ## 6. Workflow-level quality gates (G-WF)
