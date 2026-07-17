@@ -41,11 +41,13 @@ usage-feedback.sh report
    - Top friction categories from feedback
    - Skills/milestones with most anomalies
    - AFK outcomes (PRs, needs-info) if any afk-run snapshots exist
+   - Token totals **only** per **Token metrics** below
 
 4. **Recommend** — 1–3 concrete, actionable proposals:
    - Which skill/doc to change
    - What rule/threshold to adjust in `ai-dev-os.yaml` `feedback:` block
    - Whether to run `/feedback` on a specific recurring pattern
+   - If token metrics unsupported: structured task-run usage capture
 
 5. **Meta-review gate** — check eligibility:
 
@@ -69,6 +71,7 @@ Usage report — <project>
 Snapshots: N (M anomalous)
 Feedback: F entries
 Top friction: <category> (count)
+Tokens: <model in/out/cached if reliable> | unavailable — tasks/duration/PRs/retries/failures/outcomes only
 
 Recent issues:
 - <one line per anomalous snapshot>
@@ -80,6 +83,17 @@ Recommendations:
 Meta-review eligible: yes/no
 Run /feedback anytime to add detail.
 ```
+
+### Token metrics (strict)
+
+Report **model / input / output / cached** token data **only** when **reliable structured metrics** exist (tool/API/telemetry fields — not inference).
+
+| Never estimate from | Instead when unavailable |
+|---------------------|---------------------------|
+| ANSI / TUI logs | State **tokens unavailable** explicitly |
+| File size | Report **tasks**, **duration**, **PRs**, **retries**, **failures**, **outcomes** |
+| Context-window display | Recommend **structured task-run usage capture** if capture unsupported |
+| Duration alone | Do not invent token counts |
 
 ---
 

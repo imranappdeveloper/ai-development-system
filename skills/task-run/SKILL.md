@@ -83,12 +83,23 @@ loop:
 
 ### Per-issue delegation (mandatory)
 
-For each queued issue, spawn a **fresh subagent** (`Task` / `invoke_subagent`) with:
+Delegate the **complete bounded** `work-to-pr-v2` per-issue loop to Grok (fresh subagent). Orchestrator does **not** implement. Preserve: **max-concurrency=1**, dependency order, independent compact review, targeted tests, cumulative verification, fail-closed stops.
+
+**Context pack** (reusable; prefer `issue-context-pack.sh` output + this shell):
+
+| Field | Required |
+|-------|----------|
+| Objective | yes |
+| Acceptance criteria | yes |
+| Target / bounded files | yes |
+| Constraints | yes |
+| Verification commands | yes |
 
 ```text
 Load and follow $AI_DEV_OS_HOME/skills/work-to-pr-v2/SKILL.md
 Execute the "Per-issue loop" for issue #<N> only.
 Working directory: <repo root>
+Context pack: <objective, AC, bounded files, constraints, verify cmds>
 Pass --lean if epic children have AFK preflight stamps.
 Sequential only — do not use worktrees for parallelism.
 After PR: wait for required checks, verify conflict-free, AI review SAFE only
@@ -97,11 +108,30 @@ squash-merge into dev, mark done only
 after merge, refresh local dev from origin/dev.
 On unsafe merge or failure: stop (do not process further issues in this subagent).
 Do not process other issues. Do not ask questions. Never merge dev → main.
+Return structured handoff only (see Evidence).
 ```
 
 Subagent runs the **full** pipeline: `issue-spec-check.sh` → semantic `issue-spec-review` (if needed) → `issue-context-pack.sh` → claim → branch → `/tdd` → `pr-readiness-check` → `gh pr create` → AI PR review → **safe squash-merge** → **`done` after merge** → refresh `dev`.
 
 Orchestrator does **not** skip spec review, PR readiness, AI PR review, or merge gates.
+
+### Evidence & token efficiency
+
+- Full command/test output **may** land in files; orchestrator receives **exit status**, **pass/fail counts**, **failing test names**, and **log path** — not raw dumps.
+- **Never** ingest raw ANSI/TUI transcripts into orchestrator context.
+- Require a **structured handoff** per issue:
+
+| Handoff field | Notes |
+|---------------|--------|
+| issue | `#N` |
+| objective | one line |
+| changed files | paths only |
+| test results | exit + counts + failing names + log path |
+| commit / PR | sha and/or URL |
+| risks / unresolved | or `none` |
+| usage metrics | **only if** reliable structured metrics are exposed; else omit |
+
+- Prefer **one batch** PR/status query after a run (or after each sequential issue completes) over repeated polling.
 
 ---
 
