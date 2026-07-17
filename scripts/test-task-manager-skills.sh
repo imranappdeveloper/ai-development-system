@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # test-task-manager-skills.sh — deterministic contract for add-task / plan-task / plan-work
 # binding preflight, original-request resume, manifest registration, installer discovery,
-# plan-work scope shapes, preview/create gates, dependencies, and secret policy.
+# plan-work scope shapes, preview/create gates, dependencies, progressive roadmaps
+# (issue #4), reconciliation, and secret policy.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -10,6 +11,7 @@ INSTALL_CLI="$ROOT/scripts/install-cli.sh"
 ADD_SKILL="$ROOT/skills/add-task/SKILL.md"
 PLAN_SKILL="$ROOT/skills/plan-task/SKILL.md"
 PLAN_WORK_SKILL="$ROOT/skills/plan-work/SKILL.md"
+PLAN_WORK_TEMPLATE="$ROOT/skills/plan-work/roadmap-template.md"
 fail=0
 
 ok() { echo "  OK: $1"; }
@@ -78,6 +80,7 @@ assert_file "$INSTALL_CLI"
 assert_file "$ADD_SKILL"
 assert_file "$PLAN_SKILL"
 assert_file "$PLAN_WORK_SKILL"
+assert_file "$PLAN_WORK_TEMPLATE"
 
 # --- manifest registration ---
 req="$(manifest_required_list)"
@@ -282,11 +285,133 @@ assert_grep "$PLAN_WORK_SKILL" 'next Epic|awaiting|expand' \
 assert_grep "$PLAN_WORK_SKILL" 'partial|succeed|stop' \
   "plan-work: partial write failure reports success and stops"
 
-# --- plan-work: issue #4 non-goals (must not claim ownership of durable roadmap) ---
-assert_grep "$PLAN_WORK_SKILL" 'issue #4|#4' "plan-work: defers roadmap persistence to issue #4"
-assert_grep_any "$PLAN_WORK_SKILL" "plan-work: durable roadmap not owned by this MVP" \
-  'do not (write|persist|implement).*roadmap|not (write|persist|implement).*roadmap' \
-  'out of scope|deferred|issue #4 owns|owned by issue #4|later Epic expansion'
+# --- plan-work: durable roadmap path / slug (issue #4) ---
+assert_grep "$PLAN_WORK_SKILL" 'work/plans/' "plan-work: roadmap under work/plans/"
+assert_grep "$PLAN_WORK_SKILL" 'project-slug|project_slug' "plan-work: project-slug path segment"
+assert_grep "$PLAN_WORK_SKILL" 'lowercase|Lowercase' "plan-work: slug lowercase"
+assert_grep "$PLAN_WORK_SKILL" 'hyphen' "plan-work: slug hyphenation"
+assert_grep "$PLAN_WORK_SKILL" 'canonical.*Project|bound Project name|DEFAULT_PROJECT' \
+  "plan-work: slug from canonical bound Project name"
+assert_grep "$PLAN_WORK_SKILL" 'roadmap-template\.md|skills/plan-work/roadmap-template' \
+  "plan-work: registers roadmap template asset path"
+assert_grep "$PLAN_WORK_TEMPLATE" 'roadmap_version' "roadmap-template: roadmap_version field"
+assert_grep "$PLAN_WORK_TEMPLATE" 'project_slug' "roadmap-template: project_slug field"
+assert_grep "$PLAN_WORK_TEMPLATE" 'local_key' "roadmap-template: local_key field"
+assert_grep "$PLAN_WORK_TEMPLATE" 'remote_epic_id' "roadmap-template: remote_epic_id field"
+assert_grep "$PLAN_WORK_TEMPLATE" 'remote_task_id' "roadmap-template: remote_task_id field"
+assert_grep "$PLAN_WORK_TEMPLATE" 'list-epics' "roadmap-template: list-epics reconciliation"
+assert_grep "$PLAN_WORK_TEMPLATE" 'list-tasks' "roadmap-template: list-tasks reconciliation"
+assert_not_grep "$PLAN_WORK_TEMPLATE" 'eyJ[A-Za-z0-9_-]{10,}|sk-[A-Za-z0-9]{10,}|SUPABASE_ANON_KEY=|Authorization: Bearer' \
+  "roadmap-template: no embedded secrets"
+
+# --- plan-work: roadmap structure / metadata ---
+assert_grep "$PLAN_WORK_SKILL" 'roadmap_version' "plan-work: roadmap_version metadata"
+assert_grep "$PLAN_WORK_SKILL" 'client_name|canonical Client' "plan-work: records Client name"
+assert_grep "$PLAN_WORK_SKILL" 'project_name|canonical Project' "plan-work: records Project name"
+assert_grep "$PLAN_WORK_SKILL" 'created_at|ISO-8601|timestamps' "plan-work: created/updated timestamps"
+assert_grep "$PLAN_WORK_SKILL" 'updated_at|updated timestamps' "plan-work: updated timestamp"
+assert_grep "$PLAN_WORK_SKILL" 'local_key' "plan-work: stable local keys"
+assert_grep "$PLAN_WORK_SKILL" 'outcome' "plan-work: Epic outcome"
+assert_grep "$PLAN_WORK_SKILL" 'boundar|non-goals|non goals' "plan-work: Epic boundaries/non-goals"
+assert_grep "$PLAN_WORK_SKILL" 'acceptance' "plan-work: Epic acceptance criteria"
+assert_grep "$PLAN_WORK_SKILL" 'remote_epic_id' "plan-work: remote Epic ID field"
+assert_grep "$PLAN_WORK_SKILL" 'remote_task_id' "plan-work: remote Task ID field"
+assert_grep "$PLAN_WORK_SKILL" 'depends_on_local|depends_on_remote|dependency local' \
+  "plan-work: dependency local keys / remote IDs"
+
+# --- plan-work: state machine ---
+assert_grep "$PLAN_WORK_SKILL" 'roadmap' "plan-work: Epic state roadmap"
+assert_grep "$PLAN_WORK_SKILL" 'detailed' "plan-work: Epic state detailed"
+assert_grep "$PLAN_WORK_SKILL" 'creating' "plan-work: Epic state creating"
+assert_grep "$PLAN_WORK_SKILL" 'created' "plan-work: Epic/Task state created"
+assert_grep "$PLAN_WORK_SKILL" 'partial' "plan-work: Epic state partial"
+assert_grep "$PLAN_WORK_SKILL" 'planned' "plan-work: Task state planned"
+assert_grep "$PLAN_WORK_SKILL" 'Allowed transitions|allowed transitions|→' \
+  "plan-work: documents allowed state transitions"
+assert_grep "$PLAN_WORK_TEMPLATE" 'roadmap \| detailed \| creating \| created \| partial|roadmap.*detailed.*creating' \
+  "roadmap-template: Epic state vocabulary"
+assert_grep "$PLAN_WORK_TEMPLATE" 'planned \| created|planned.*created' \
+  "roadmap-template: Task state vocabulary"
+
+# --- plan-work: atomic write / checkpoint ---
+assert_grep "$PLAN_WORK_SKILL" 'atomic|rename' "plan-work: atomic write (temp + rename)"
+assert_grep "$PLAN_WORK_SKILL" 'temporary|temp file|\.tmp' "plan-work: temporary file before rename"
+assert_grep "$PLAN_WORK_SKILL" 'checkpoint' "plan-work: checkpoint after remote success"
+assert_grep "$PLAN_WORK_SKILL" 'truncated' "plan-work: never leave truncated roadmap"
+assert_grep "$PLAN_WORK_SKILL" 'only after.*confirm|after.*confirmation|before confirmation' \
+  "plan-work: roadmap write only after confirmation"
+assert_grep "$PLAN_WORK_SKILL" 'unchanged|leave.*roadmap' \
+  "plan-work: rejection leaves roadmap unchanged"
+
+# --- plan-work: initial Project-scale flow ---
+assert_grep "$PLAN_WORK_SKILL" 'first actionable Epic|first Epic' \
+  "plan-work: initial flow details first actionable Epic"
+assert_grep "$PLAN_WORK_SKILL" 'placeholder|Do not create placeholder|no placeholder' \
+  "plan-work: no placeholder Tasks for later Epics"
+assert_grep "$PLAN_WORK_SKILL" 'Initial Project-scale|Project-scale flow|ordered Epic roadmap' \
+  "plan-work: initial Project-scale algorithm present"
+assert_grep "$PLAN_WORK_SKILL" 'Remaining roadmap|next Epic|awaiting' \
+  "plan-work: reports remaining Epics / next expansion"
+
+# --- plan-work: expansion flow ---
+assert_grep "$PLAN_WORK_SKILL" 'expand next Epic|plan next Epic' \
+  "plan-work: expand next Epic trigger"
+assert_grep "$PLAN_WORK_SKILL" 'named Epic|named expansion' \
+  "plan-work: named Epic expansion"
+assert_grep "$PLAN_WORK_SKILL" 'delta preview' \
+  "plan-work: mandatory delta preview on expansion"
+assert_grep "$PLAN_WORK_SKILL" 'Later expansion|expansion flow' \
+  "plan-work: later expansion algorithm"
+assert_grep "$PLAN_WORK_SKILL" 'preserve.*created|Preserv.*created|already-`?created`?' \
+  "plan-work: preserves already-created Task records/IDs"
+assert_grep "$PLAN_WORK_SKILL" 'fail closed|Ambigu' \
+  "plan-work: expansion ambiguity fails closed"
+assert_grep "$PLAN_WORK_SKILL" 'refresh.*context|bounded.*refresh|adapt to current' \
+  "plan-work: expansion refreshes bounded repository context"
+
+# --- plan-work: list-epics / list-tasks JSON reconciliation ---
+assert_grep "$PLAN_WORK_SKILL" 'list-epics' "plan-work: list-epics reconciliation"
+assert_grep "$PLAN_WORK_SKILL" 'list-tasks' "plan-work: list-tasks reconciliation"
+assert_grep "$PLAN_WORK_SKILL" 'list-epics.*--json|--json' "plan-work: list-epics --json"
+assert_grep "$PLAN_WORK_SKILL" 'list-tasks.*--json|--json' "plan-work: list-tasks --json"
+assert_grep "$PLAN_WORK_SKILL" 'epic_id' "plan-work: uses epic_id from JSON"
+assert_grep "$PLAN_WORK_SKILL" 'task_id' "plan-work: uses task_id from JSON"
+assert_grep "$PLAN_WORK_SKILL" 'before.*(every|write|retry)|before every write' \
+  "plan-work: reconcile before writes/retries"
+
+# --- plan-work: unique adoption / conflicts / drift ---
+assert_grep "$PLAN_WORK_SKILL" 'unique.*case-insensitive|case-insensitive.*match' \
+  "plan-work: Epic unique case-insensitive name adoption"
+assert_grep "$PLAN_WORK_SKILL" 'unique.*title|exact.*title|normalized title' \
+  "plan-work: Task unique exact title adoption"
+assert_grep "$PLAN_WORK_SKILL" 'fail closed' "plan-work: fail closed on conflicts"
+assert_grep "$PLAN_WORK_SKILL" 'drift' "plan-work: reports drift"
+assert_grep "$PLAN_WORK_SKILL" 'never guess|do not silently|never overwrite|not silently recreat' \
+  "plan-work: never guess/overwrite/silent recreate"
+assert_grep "$PLAN_WORK_SKILL" 'do (\*\*)?not(\*\*)? delete|not delete|Never delete' \
+  "plan-work: does not delete remote drift records"
+
+# --- plan-work: partial retry / dependency safety ---
+assert_grep "$PLAN_WORK_SKILL" 'partial' "plan-work: partial failure state"
+assert_grep "$PLAN_WORK_SKILL" 'retry' "plan-work: retry after partial failure"
+assert_grep "$PLAN_WORK_SKILL" 'skip.*already|already confirmed|continue from' \
+  "plan-work: retry skips confirmed records"
+assert_grep "$PLAN_WORK_SKILL" 'topological|dependency order|dependency-safe' \
+  "plan-work: dependency-safe create order"
+assert_grep "$PLAN_WORK_SKILL" 'cycle' "plan-work: reject dependency cycles"
+
+# --- plan-work: secret exclusion ---
+assert_grep "$PLAN_WORK_SKILL" 'credentials|API keys|Authorization' \
+  "plan-work: secrets policy present"
+assert_grep "$PLAN_WORK_SKILL" 'roadmap' "plan-work: secrets policy covers roadmaps"
+assert_not_grep "$PLAN_WORK_SKILL" 'eyJ[A-Za-z0-9_-]{10,}|sk-[A-Za-z0-9]{10,}' \
+  "plan-work: no embedded credential-like tokens"
+
+# --- plan-work: boundaries (no app/schema/UI changes from this skill) ---
+assert_grep "$PLAN_WORK_SKILL" 'Flutter|database|schema|Do not modify Task Manager' \
+  "plan-work: boundaries exclude app/schema/UI mutation"
+assert_grep "$PLAN_WORK_SKILL" 'no.*delete|not.*delete|direct remote deletes' \
+  "plan-work: no direct remote deletes"
 
 # --- binding resume behavioral contract (skill text as executable spec) ---
 assert_grep "$ADD_SKILL" 'preserve|preserves|preserving' "add-task: preserve request language"
