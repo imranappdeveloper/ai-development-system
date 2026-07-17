@@ -1,17 +1,17 @@
 ---
 name: setup-task-run
 description: >
-  Configure server AFK task-run for a project — agent choice (grok or agy),
+  Configure local AFK task-run for a project — agent choice (grok or agy),
   work/task-run/, docs/agents/task-run.md, optional cron poll. Runs in
-  /setup-ads Phase 1.6 after setup-project-agents. Required before task-run-server.sh.
+  /setup-ads Phase 1.6 after setup-project-agents. Required before task-run-local.sh.
 disable-model-invocation: true
 ---
 
-# Setup Task Run — Server AFK
+# Setup Task Run — Local AFK
 
 Invoked in **`/setup-ads` Phase 1.6** (after Phase 1.5 `setup-project-agents`, before grill).
 
-Configures **server-only** batch implementation: `task-run-server.sh`, `task-run-poll.sh`, bundled skills.
+Configures **local tmux** batch implementation: `task-run-local.sh`, `task-run-poll.sh`, bundled skills.
 
 **User never reads AFK-TASK-RUN.md** — one question at a time with **A/B** at forks.
 
@@ -29,10 +29,10 @@ Configures **server-only** batch implementation: `task-run-server.sh`, `task-run
 
 ## Phase 1.6 questions (one at a time)
 
-### Q1 — Server AFK agent
+### Q1 — Local AFK agent
 
 ```text
-Which agent runs tasks on the Ubuntu server?
+Which agent runs AFK tasks locally (tmux)?
 
 A) grok — Grok Build CLI
 B) agy — Antigravity CLI
@@ -45,12 +45,12 @@ Detect: `command -v grok` / `command -v agy`. If both, recommend grok unless use
 ### Q2 — Auto-poll
 
 ```text
-When new ready-for-agent tickets land on GitHub, should the server auto-start AFK?
+When new ready-for-agent tickets land on GitHub, should this machine auto-start AFK?
 
 A) Yes — write cron.example (task-run-poll.sh every 15 min)
-B) No — manual task-run-server.sh only
+B) No — manual task-run-local.sh only
 
-I recommend B until your first epic is published, then enable A on the server.
+I recommend B until your first epic is published, then enable A if you want unattended starts.
 ```
 
 ---
@@ -80,14 +80,16 @@ Idempotent — safe to re-run.
 
 ---
 
-## Verify (server)
+## Verify (this machine)
 
 ```bash
-which task-run-server task-run-poll grok agy gh tmux
-task-run-server.sh --status --agent <chosen>
+which task-run-local task-run-poll grok agy gh tmux
+task-run-local.sh --status --agent <chosen>
 ```
 
-Warn (do not block setup) if server CLIs missing on **Mac** — implementation runs on **Ubuntu** anyway.
+Warn (do not block setup) if agent CLIs missing — install before Start AFK.
+
+`task-run-server` remains as a deprecated PATH alias for `task-run-local`.
 
 ---
 
@@ -97,7 +99,6 @@ Ensure present via `check-cli` / `install-cli.sh`:
 
 - `task-run`
 - `work-to-pr-v2`
-
 - `issue-spec-review`
 - `pr-readiness-check`
 - `tdd`
@@ -106,10 +107,10 @@ Ensure present via `check-cli` / `install-cli.sh`:
 
 ## Handoff to Phase 7
 
-After issues published, user picks Start AFK — run on server:
+After issues published, user picks Start AFK — run locally:
 
 ```bash
-task-run-server.sh --agent <from task_run.agent> --epic <N>
+task-run-local.sh --agent <from task_run.agent> --epic <N>
 # or if auto_poll:
 task-run-poll.sh --agent <agent>
 ```

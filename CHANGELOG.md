@@ -28,7 +28,18 @@ Platform frozen. No further architectural changes to v1.0 substrate.
 
 ## [Unreleased]
 
+### Changed
+
+- **Local-only sequential AFK** — batch execution runs via `task-run-local.sh` (tmux) on the machine that starts the queue; tasks process **one at a time** (no parallel worktrees)
+- **Safe squash auto-merge** — after PR to `dev`, agent merges only when conflict-free, required CI/checks pass, and AI review is **SAFE** (fail-closed: `NONE`/`SKIPPED`/`BLOCKING` stop the queue)
+- **Done after merge** — label `done` only after squash-merge into `dev`; dependents unblock only then; refresh local `dev` from `origin/dev` before the next task
+- **Deprecated server alias** — `task-run-server.sh` remains as a compatibility wrapper that warns and forwards to `task-run-local.sh`
+- **Never merge `dev` → `main`** — release to main stays manual
+
 ### Added
+
+- **`scripts/task-run-local.sh`** + **`scripts/lib/task-run-merge.sh`** — local launcher and pure merge-policy seams
+- **`scripts/test-task-run-local.sh`** — public-seam tests (local startup, sequential, safe merge, dev refresh, stop-on-unsafe including AI NONE/SKIPPED)
 
 - **Usage feedback loop** — `/feedback` and `/usage-report` bundled skills; `usage-feedback.sh` CLI
 - **Milestone snapshots** — auto after grill, tasks published, AFK run; anomaly nudges

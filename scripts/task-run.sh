@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# task-run.sh — prepare AFK task manager handoff (prefer task-run-server.sh on server)
+# task-run.sh — prepare AFK task manager handoff (prefer task-run-local.sh)
 #
-# Server implementation: use task-run-server.sh (tmux + grok auto-start).
-# This script writes handoff files only — for manual grok paste if needed.
+# Local implementation: task-run-local.sh (tmux + grok/agy auto-start).
+# This script writes handoff files only — for manual paste if needed.
 #
 # Usage:
-#   task-run-server.sh                      # preferred — all ready tickets
-#   task-run-server.sh --epic <N>           # preferred — one epic
-#   task-run.sh <epic> --server [--continue] [--detach]
-#   task-run.sh --ready --server [--detach]
+#   task-run-local.sh                      # preferred — all ready tickets
+#   task-run-local.sh --epic <N>           # preferred — one epic
+#   task-run.sh <epic> --local [--continue] [--detach]
+#   task-run.sh --ready --local [--detach]
 #
 set -euo pipefail
 
@@ -27,18 +27,19 @@ usage() {
   cat <<EOF
 Task Run — AFK handoff helper
 
-Prepares a new Grok chat prompt for /task-run (task manager).
+Prepares a new agent chat prompt for /task-run (task manager).
 
 Usage:
   $(basename "$0") <epic> --local [--continue]
-  $(basename "$0") <epic> --server [--continue] [--detach]
+  $(basename "$0") <epic> --server [--continue] [--detach]   # deprecated → local
   $(basename "$0") --ready --local|--server [--detach]
 
-  --server    Parallel up to 3 — Ubuntu server AFK (required for batch code)
-  --continue  Resume after interruption (state sync; loop does not wait for merges)
-  --detach    Start tmux session (prints handoff — use task-run-server.sh to auto-run grok)
+  --local     Sequential one-at-a-time — local tmux AFK (default / preferred)
+  --server    Deprecated alias for --local (compat)
+  --continue  Resume after interruption (state sync)
+  --detach    Start tmux session (prefer task-run-local.sh to auto-run agent)
 
-Batch implementation runs on server only. Use: task-run-server.sh
+Batch implementation runs locally via tmux. Use: task-run-local.sh
 
 Skill: \$AI_DEV_OS_HOME/skills/task-run/SKILL.md
 EOF
@@ -54,7 +55,11 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     -h|--help) usage; exit 0 ;;
     --local) MODE="local"; shift ;;
-    --server) MODE="server"; shift ;;
+    --server)
+      echo "WARN: --server is deprecated; using --local (local tmux AFK)." >&2
+      MODE="local"
+      shift
+      ;;
     --continue) CONTINUE="--continue"; shift ;;
     --detach) DETACH=true; shift ;;
     --ready) READY=true; shift ;;
@@ -70,11 +75,11 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-[[ -n "$MODE" ]] || die "Specify --server (batch code runs on server — use task-run-server.sh)"
-if [[ "$MODE" == "local" ]]; then
-  echo "WARN: --local is deprecated. Batch implementation runs on server only." >&2
-  echo "      Use: task-run-server.sh" >&2
+# Default to local when mode omitted
+if [[ -z "$MODE" ]]; then
+  MODE="local"
 fi
+
 PROJECT_ROOT="$(pwd)"
 [[ -d "$PROJECT_ROOT/.git" ]] || die "Not a git repo: $PROJECT_ROOT"
 command -v gh >/dev/null 2>&1 || die "gh CLI required for task-run"
@@ -84,7 +89,7 @@ if [[ "$READY" == true ]]; then
   SLUG="ready"
 else
   [[ -n "$EPIC" ]] || die "Epic number required (or use --ready)"
-  INVOCATION="/task-run ${EPIC} --${MODE}${CONTINUE}"
+  INVOCATION="/task-run ${EPIC} --${MODE}${CONTINUE:+ ${CONTINUE}}"
   SLUG="epic-${EPIC}"
 fi
 
@@ -98,7 +103,7 @@ cat > "$HANDOFF_FILE" <<EOF
 Generated: ${TS}
 Project: ${PROJECT_ROOT}
 
-## Paste into NEW Grok chat
+## Paste into NEW agent chat
 
 \`\`\`text
 ${INVOCATION}
@@ -107,13 +112,16 @@ AI_DEV_OS_HOME: ${AI_DEV_OS_HOME:-$OS_HOME}
 
 Run as task manager until queue empty. Autonomous — no questions.
 Load: \$AI_DEV_OS_HOME/skills/task-run/SKILL.md
+Local sequential: one task at a time; squash-merge to dev; done after merge;
+refresh origin/dev; stop on unsafe. Never merge dev → main.
 \`\`\`
 
 ## Human phase complete
 
 - Issues published with dependencies
 - User chose: **${MODE}**${CONTINUE:+ (resume after interruption)}
-- Agent marks \`done\` when PR opens — starts next task without waiting for merge
+- Agent marks \`done\` only after squash-merge — then refreshes local dev and picks next task
+- Preferred launcher: task-run-local.sh
 - Optional resume: task-run.sh ${EPIC:-} --${MODE} --continue
 EOF
 
@@ -129,10 +137,11 @@ if [[ "$DETACH" == true ]]; then
     info "tmux session exists: $SESSION — attach with: tmux attach -t $SESSION"
   else
     tmux new-session -d -s "$SESSION" -c "$PROJECT_ROOT" \
-      "echo '=== Task Run AFK ==='; echo ''; cat '$HANDOFF_FILE'; echo ''; echo 'Run: grok'; echo 'Then paste the block above.'; echo ''; exec bash"
+      "echo '=== Task Run AFK (local) ==='; echo ''; cat '$HANDOFF_FILE'; echo ''; echo 'Prefer: task-run-local.sh'; echo 'Or run agent and paste the block above.'; echo ''; exec bash"
     info "tmux started: $SESSION"
     info "Attach: tmux attach -t $SESSION"
   fi
 fi
 
-echo "Open a new Grok chat, paste the invocation block from the handoff file."
+echo "Prefer: task-run-local.sh --agent grok|agy"
+echo "Or open a new agent chat and paste the invocation block from the handoff file."

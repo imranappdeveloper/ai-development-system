@@ -31,9 +31,9 @@ This repository is the source of truth for ADS configuration, scripts, compatibi
 | `bash`, `git` | CLI, version control | Always |
 | `gh` | GitHub issues + AFK PR flow | Per-project; optional for non-GitHub |
 | Grok / Antigravity | Agent chat | IDE — not bundled |
-| `tmux` | Server AFK (`task-run-server.sh`) | Required on server |
-| `grok` | Server AFK agent (Grok Build) | One of grok or agy |
-| `agy` | Server AFK agent (Antigravity) | One of grok or agy |
+| `tmux` | Local AFK (`task-run-local.sh`) | Required on AFK machine |
+| `grok` | Local AFK agent (Grok Build) | One of grok or agy |
+| `agy` | Local AFK agent (Antigravity) | One of grok or agy |
 
 Nothing else from the internet at runtime except your git remote and GitHub API.
 

@@ -209,6 +209,18 @@ else
   _warn "docs/agents/task-run.md missing — run: setup-task-run.sh ."
 fi
 
+if [[ -x "$OS_HOME/scripts/task-run-local.sh" ]]; then
+  _ok "scripts/task-run-local.sh"
+else
+  _warn "scripts/task-run-local.sh missing — sync OS: /sync-project"
+fi
+
+if [[ -f "$OS_HOME/scripts/lib/task-run-merge.sh" ]]; then
+  _ok "scripts/lib/task-run-merge.sh"
+else
+  _warn "scripts/lib/task-run-merge.sh missing — sync OS: /sync-project"
+fi
+
 # --- Token optimization + usage feedback scripts ---
 _section "Token optimization (AFK)"
 for ts in issue-spec-check.sh issue-context-pack.sh afk-state-sync.sh grill-intake.py usage-feedback.sh observe.sh observe-event.sh observe-dashboard.py; do
@@ -286,7 +298,7 @@ fi
 if command -v grok >/dev/null 2>&1 || command -v agy >/dev/null 2>&1; then
   _ok "AFK agent CLI (grok or agy)"
 else
-  _warn "neither grok nor agy on PATH — server AFK unavailable on this machine"
+  _warn "neither grok nor agy on PATH — local AFK unavailable on this machine"
 fi
 
 # --- Local survey (optional Mac — never blocking) ---

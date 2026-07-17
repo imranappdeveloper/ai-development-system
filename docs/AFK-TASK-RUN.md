@@ -1,14 +1,14 @@
-# AFK Task Run — Server Only
+# AFK Task Run — Local tmux
 
 Autonomous implementation after human grill (`/grill-me` or `/grill-with-docs`) + GitHub issues published. **No questions during run.**
 
-**Batch code runs on the Ubuntu server only** — not on Mac/local IDE.
+**Batch code runs locally via tmux** on the machine where you start AFK (Mac or Linux) — not a remote-only server workflow.
 
 | Phase | Where | Who |
 |-------|-------|-----|
 | Grill + publish | Any machine (Grok or Antigravity chat) | You + agent |
-| Execute queue | **Server** — `task-run-server.sh` | tmux + **grok** or **agy** |
-| Merge PRs | GitHub | You (optional timing — agent does not wait) |
+| Execute queue | **Local** — `task-run-local.sh` | tmux + **grok** or **agy** |
+| Merge PRs | GitHub via agent | **Squash-merge after gates** (agent) |
 
 ---
 
@@ -36,8 +36,8 @@ Resolution order: `--agent` flag → `TASK_RUN_AGENT` → `ai-dev-os.local.yaml`
 ## Prerequisites
 
 1. **Per project:** `/setup-project-agents` — runs in `/setup-ads` Phase 1.5
-2. **Per server:** `install-cli.sh` — `task-run-server`, `task-run-poll`, `gh`, `tmux`, **grok and/or agy**
-3. `gh` authenticated on server; `dev` branch on project repo
+2. **This machine:** `install-cli.sh` — `task-run-local`, `task-run-poll`, `gh`, `tmux`, **grok and/or agy**
+3. `gh` authenticated; `dev` branch on project repo
 4. Child issues published with `ready-for-agent` + `## Blocked by`
 
 ---
@@ -48,16 +48,16 @@ Resolution order: `--agent` flag → `TASK_RUN_AGENT` → `ai-dev-os.local.yaml`
 cd /path/to/project
 
 # Grok — all ready tickets:
-task-run-server.sh --agent grok
+task-run-local.sh --agent grok
 
 # Antigravity (agy) — all ready tickets:
-task-run-server.sh --agent agy
+task-run-local.sh --agent agy
 
 # One epic:
-task-run-server.sh --agent agy --epic 42
+task-run-local.sh --agent agy --epic 42
 
-# Resume after interruption (optional — loop does not wait for merges):
-task-run-server.sh --agent agy --continue
+# Resume after interruption:
+task-run-local.sh --agent agy --continue
 ```
 
 Creates tmux session `task-run-ready` or `task-run-epic-42`, auto-starts the agent.
@@ -65,64 +65,56 @@ Creates tmux session `task-run-ready` or `task-run-epic-42`, auto-starts the age
 ### Monitor
 
 ```bash
-task-run-server.sh --status    # health: none | healthy | stale
-task-run-server.sh --attach
-task-run-server.sh --stop      # kill tmux session
+task-run-local.sh --status    # health: none | healthy | stale
+task-run-local.sh --attach
+task-run-local.sh --stop      # kill tmux session
 # logs: work/task-run/<slug>-<agent>.log
 ```
 
 Stale = tmux exists but grok/agy exited and log idle > `TASK_RUN_STALE_MINUTES` (default 45).
 
+### Compatibility
+
+`task-run-server.sh` is a **deprecated** alias that warns and forwards to `task-run-local.sh`. Prefer the local name in new docs and cron.
+
 ---
 
 ## Auto-start (cron / systemd)
 
-When work is queued, `task-run-poll.sh` starts or **resumes** the server:
+When work is queued, `task-run-poll.sh` starts or **resumes** the local runner:
 
 | Condition | Poll action |
 |-----------|-------------|
 | Healthy tmux + agent running | Skip |
 | Stale session (agent exited) | Kill + restart |
 | `ready-for-agent` > 0 | Start (`--continue` if prior run — state sync only) |
-| Stale session + work queued | Restart (no merge wait) |
 | Nothing queued | Skip |
 
 ### Cron (every 15 min)
 
 ```bash
-# Grok
 */15 * * * * cd /path/to/project && task-run-poll.sh --agent grok >> work/task-run/poll.log 2>&1
-
-# Antigravity
-*/15 * * * * cd /path/to/project && task-run-poll.sh --agent agy >> work/task-run/poll.log 2>&1
 ```
 
 Dry run: `task-run-poll.sh --agent agy --dry-run`
 
 ### systemd timer
 
-Templates in `$AI_DEV_OS_HOME/templates/systemd/`:
-
-```bash
-# Edit service: set WorkingDirectory + TASK_RUN_AGENT
-sudo cp templates/systemd/task-run-poll@.service /etc/systemd/system/task-run-poll@.service
-sudo cp templates/systemd/task-run-poll@.timer /etc/systemd/system/task-run-poll@.timer
-# Set WorkingDirectory=/path/to/project and Environment=TASK_RUN_AGENT=agy in the .service file
-sudo systemctl daemon-reload
-sudo systemctl enable --now task-run-poll@.timer
-```
+Templates in `$AI_DEV_OS_HOME/templates/systemd/` (optional).
 
 ---
 
 ## What task manager does
 
 1. Fetch issues (`--ready` or epic children); state sync (legacy label repair)
-2. Build graph from `## Blocked by` (`done` = PR opened satisfies blocker)
+2. Build graph from `## Blocked by` (`done` = **PR squash-merged** satisfies blocker)
 3. Queue: unblocked + `ready-for-agent` only
-4. Server: ≤3 parallel (worktrees, no file overlap)
-5. Subagent per issue + `/tdd` (Grok: Task tool; agy: invoke_subagent)
-6. PR created → label `done` → **start next unblocked task** (no merge wait)
-7. Loop until queue empty
+4. **Strictly sequential — one task at a time** (no parallel worktrees)
+5. Subagent per issue + full `work-to-pr-v2` loop
+6. Per task: test + review → PR into `dev` → verify conflict-free + required CI/checks + AI review **SAFE** (fail-closed: `NONE`/`SKIPPED`/`BLOCKING` stop) → **squash-merge safely** → **mark `done` only after merge** → **refresh local `dev` from `origin/dev`** → select next task
+7. **Stop the queue** on any unsafe merge or failure
+8. **Never merge `dev` → `main`**
+9. Loop until queue empty or stopped
 
 Skill: `$AI_DEV_OS_HOME/skills/task-run/SKILL.md`
 
@@ -136,17 +128,17 @@ ready-for-agent → in-progress → done
                   needs-info
 ```
 
-`done` = PR opened. Human merges when ready — agent does not wait.
+`done` = PR **squash-merged** into `dev`. Dependents unblock only after merge.
 
 ---
 
-## Install (server)
+## Install (this machine)
 
 ```bash
 cd ~/ai-development-system && git pull
 ./scripts/install-cli.sh
-source ~/.bashrc
-which task-run-server task-run-poll grok agy gh tmux
+source ~/.bashrc   # or ~/.zshrc
+which task-run-local task-run-poll grok agy gh tmux
 ```
 
 ---
@@ -157,5 +149,5 @@ which task-run-server task-run-poll grok agy gh tmux
 |-------|------|
 | `/grill-me` | New project requirements |
 | `/grill-with-docs` | Existing project |
-| `/task-run` | Task manager (invoked by grok or agy on server) |
-| `/work-to-pr-v2` | Per-issue PR flow |
+| `/task-run` | Task manager (invoked by grok or agy in local tmux) |
+| `/work-to-pr-v2` | Per-issue PR + safe merge flow |

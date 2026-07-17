@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# setup-task-run.sh — server AFK: task-run scripts, agent config, optional cron poll
+# setup-task-run.sh — local AFK: task-run scripts, agent config, optional cron poll
 #
 # Idempotent. Called by ai-new; agent confirms agent + poll in /setup-ads Phase 1.6.
 #
@@ -23,18 +23,18 @@ warn() { echo "  WARN: $1"; }
 
 usage() {
   cat <<EOF
-AI Development OS — task-run server setup
+AI Development OS — task-run local setup
 
 Usage:
   $(basename "$0") [project_dir] [--agent grok|agy] [--poll] [--no-poll]
 
 Writes:
   work/task-run/           handoff, logs, poll log
-  docs/agents/task-run.md  server AFK config for agents
+  docs/agents/task-run.md  local AFK config for agents
   ai-dev-os.yaml           task_run.agent (+ auto_poll if --poll)
 
 Skills: task-run, work-to-pr-v2 (bundled in MANIFEST.yaml)
-Scripts: task-run-server.sh, task-run-poll.sh
+Scripts: task-run-local.sh, task-run-poll.sh (task-run-server.sh = deprecated alias)
 
 EOF
 }
@@ -119,7 +119,7 @@ merge_task_run_yaml() {
   else
     {
       echo ""
-      echo "# Server AFK task manager — grok or agy"
+      echo "# Local AFK task manager — grok or agy (tmux, sequential)"
       echo "task_run:"
       echo "  agent: $agent"
       [[ -n "$poll" ]] && echo "  auto_poll: $poll"
@@ -137,7 +137,7 @@ write_task_run_agent_doc() {
 
   mkdir -p "$(dirname "$doc")"
   cat >"$doc" <<EOF
-# Server AFK — task-run
+# Local AFK — task-run
 
 Configured by **\`/setup-ads\` Phase 1.6** (\`setup-task-run.sh\`).
 
@@ -148,25 +148,28 @@ Configured by **\`/setup-ads\` Phase 1.6** (\`setup-task-run.sh\`).
 | Runtime | ${agent_label} (\`${agent}\`) |
 | Config | \`ai-dev-os.yaml\` → \`task_run.agent\` |
 | Auto-poll | \`${poll}\` |
+| Mode | Local tmux, sequential, squash-merge, done after merge |
 
-## Commands (Ubuntu server)
+## Commands (this machine)
 
 \`\`\`bash
 cd ${PROJECT_DIR}
 
 # Start now — all ready-for-agent tickets:
-task-run-server.sh --agent ${agent}
+task-run-local.sh --agent ${agent}
 
 # One epic:
-task-run-server.sh --agent ${agent} --epic <N>
+task-run-local.sh --agent ${agent} --epic <N>
 
 # Resume after interruption (optional):
-task-run-server.sh --agent ${agent} --continue
+task-run-local.sh --agent ${agent} --continue
 
 # Status / attach:
-task-run-server.sh --status
-task-run-server.sh --attach
+task-run-local.sh --status
+task-run-local.sh --attach
 \`\`\`
+
+\`task-run-server.sh\` is a deprecated alias for \`task-run-local.sh\`.
 
 ## Auto-poll
 
@@ -180,8 +183,8 @@ task-run-poll.sh --agent ${agent} --dry-run
 
 | Skill | Role |
 |-------|------|
-| \`task-run\` | Task manager loop |
-| \`work-to-pr-v2\` | Per-issue PR + state machine |
+| \`task-run\` | Task manager loop (sequential) |
+| \`work-to-pr-v2\` | Per-issue PR + safe merge + done after merge |
 | \`tdd\` | Subagent implementation |
 | \`issue-spec-review\` | Preflight |
 | \`pr-readiness-check\` | Before PR |
@@ -189,6 +192,7 @@ task-run-poll.sh --agent ${agent} --dry-run
 ## Labels
 
 Issues must use \`ready-for-agent\` and \`## Blocked by\` per \`docs/agents/triage-labels.md\`.
+\`done\` = squash-merged into \`dev\`.
 
 Full guide: \`\$AI_DEV_OS_HOME/docs/AFK-TASK-RUN.md\`
 EOF
@@ -200,7 +204,7 @@ write_cron_example() {
   local agent="$2"
   cat >"$file" <<EOF
 # AI Dev OS — task-run auto-poll (install with: crontab -e)
-# Starts or resumes task-run-server (kills stale sessions; --continue for state sync only).
+# Starts or resumes task-run-local (kills stale sessions; --continue for state sync only).
 
 */15 * * * * cd ${PROJECT_DIR} && task-run-poll.sh --agent ${agent} >> work/task-run/poll.log 2>&1
 EOF
@@ -211,11 +215,11 @@ verify_tooling() {
   local agent="$1"
   local ok=true
 
-  for cmd in task-run-server task-run-poll gh; do
+  for cmd in task-run-local task-run-poll gh; do
     if command -v "$cmd" >/dev/null 2>&1; then
       info "CLI OK: $cmd"
     else
-      warn "CLI missing: $cmd — run install-cli.sh on server"
+      warn "CLI missing: $cmd — run install-cli.sh on this machine"
       ok=false
     fi
   done
@@ -223,14 +227,14 @@ verify_tooling() {
   if _task_run_verify_agent "$agent" 2>/dev/null; then
     info "Agent CLI OK: $agent"
   else
-    warn "Agent CLI missing: $agent — install on server before AFK"
+    warn "Agent CLI missing: $agent — install before AFK"
     ok=false
   fi
 
   if command -v tmux >/dev/null 2>&1; then
     info "CLI OK: tmux"
   else
-    warn "tmux missing — required for task-run-server.sh"
+    warn "tmux missing — required for task-run-local.sh"
     ok=false
   fi
 
@@ -294,10 +298,11 @@ EOF
 
   echo ""
   echo "=== task-run setup ready ==="
-  echo "  Agent:  task-run-server.sh --agent $AGENT"
+  echo "  Agent:  task-run-local.sh --agent $AGENT"
   echo "  Poll:   task-run-poll.sh --agent $AGENT"
   echo "  Doc:    docs/agents/task-run.md"
   echo "  Skill:  \$AI_DEV_OS_HOME/skills/task-run/SKILL.md"
+  echo "  Note:   sequential local AFK; task-run-server.sh is a deprecated alias"
 }
 
 main

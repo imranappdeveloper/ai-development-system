@@ -12,8 +12,11 @@ source "$ROOT/scripts/lib/afk-state-sync.sh"
 fail=0
 echo "=== test-afk-state-sync ==="
 
+plan="$(_afk_sync_plan_action "done " "MERGED")"
+[[ "$plan" == *"noop:done-ok"* ]] && echo "  OK: done+MERGED noop" || { echo "  FAIL: done+MERGED ($plan)" >&2; fail=1; }
+
 plan="$(_afk_sync_plan_action "done " "OPEN")"
-[[ "$plan" == *"noop:done-ok"* ]] && echo "  OK: done+OPEN noop" || { echo "  FAIL: done+OPEN ($plan)" >&2; fail=1; }
+[[ "$plan" == *"repair:remove-done,add-in-progress"* ]] && echo "  OK: done+OPEN premature repair" || { echo "  FAIL: done+OPEN ($plan)" >&2; fail=1; }
 
 plan="$(_afk_sync_plan_action "done " "CLOSED")"
 [[ "$plan" == *"reopen:"* ]] && echo "  OK: done+CLOSED reopen" || { echo "  FAIL: done+CLOSED ($plan)" >&2; fail=1; }
@@ -21,8 +24,17 @@ plan="$(_afk_sync_plan_action "done " "CLOSED")"
 plan="$(_afk_sync_plan_action "in-progress " "NONE")"
 [[ "$plan" == *"recover:"* ]] && echo "  OK: in-progress stuck recover" || { echo "  FAIL: stuck ($plan)" >&2; fail=1; }
 
+plan="$(_afk_sync_plan_action "in-progress " "OPEN")"
+[[ "$plan" == *"noop:awaiting-merge"* ]] && echo "  OK: in-progress+OPEN awaiting merge" || { echo "  FAIL: in-progress OPEN ($plan)" >&2; fail=1; }
+
+plan="$(_afk_sync_plan_action "in-progress " "MERGED")"
+[[ "$plan" == *"repair:add-done,remove-in-progress"* ]] && echo "  OK: in-progress+MERGED → done" || { echo "  FAIL: in-progress MERGED ($plan)" >&2; fail=1; }
+
 plan="$(_afk_sync_plan_action "pr-open " "OPEN")"
-[[ "$plan" == *"repair:add-done,remove-pr-open"* ]] && echo "  OK: pr-open repair" || { echo "  FAIL: pr-open ($plan)" >&2; fail=1; }
+[[ "$plan" == *"repair:add-in-progress,remove-pr-open"* ]] && echo "  OK: pr-open OPEN → in-progress" || { echo "  FAIL: pr-open OPEN ($plan)" >&2; fail=1; }
+
+plan="$(_afk_sync_plan_action "pr-open " "MERGED")"
+[[ "$plan" == *"repair:add-done,remove-pr-open"* ]] && echo "  OK: pr-open MERGED → done" || { echo "  FAIL: pr-open MERGED ($plan)" >&2; fail=1; }
 
 export AFK_SYNC_LABEL_FIXTURE="$TMP/labels.fixture"
 export AFK_SYNC_PR_FIXTURE="$TMP/pr.fixture"

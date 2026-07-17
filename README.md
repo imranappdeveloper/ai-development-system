@@ -68,7 +68,7 @@ Frozen artifacts: [`release/v1.1/`](./release/v1.1/)
 | `checklists/` | Quality self-checks |
 | `standards/` | Engineering standards + contracts |
 | `skills/` | **Bundled slash skills (SSOT)** — live inventory in `skills/MANIFEST.yaml` |
-| `scripts/` | CLI + server AFK (`task-run-server`, `task-run-poll`) + CI validation |
+| `scripts/` | CLI + local AFK (`task-run-local`, `task-run-poll`) + CI validation |
 
 ---
 

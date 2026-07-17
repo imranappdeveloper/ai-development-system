@@ -72,7 +72,7 @@ Do not invoke it silently. Skip when tracker/domain configuration already exists
 | Condition | Action |
 |-----------|--------|
 | `graphify-out/` exists + `graphify` on PATH | Rebuild index if code changed significantly |
-| Server AFK | `task-run-server.sh --status` — no action unless resuming work |
+| Local AFK | `task-run-local.sh --status` — no action unless resuming work |
 | Cron poll | `task-run-poll.sh --dry-run` — verify poll config |
 | After OS pull with MCP/observe changes | Restart Antigravity/Grok IDE session so `codebase-survey` MCP reloads; run `observe dashboard` to verify |
 

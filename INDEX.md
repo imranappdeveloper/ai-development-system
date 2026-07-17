@@ -5,10 +5,10 @@ Machine- and human-readable registry for workflows, templates, playbooks, and ch
 | Field | Value |
 |-------|-------|
 | platform | **AI Development OS** |
-| version | **1.1.0** |
+| version | **1.2.0** |
 | status | **active** |
 | freeze_date | 2026-06-19 |
-| updated | 2026-06-19 |
+| updated | 2026-07-17 |
 | spec_sha | `c969fe5de054aaac` |
 | engineering_standards | 14 active |
 | foundation | frozen |
@@ -31,7 +31,7 @@ Machine- and human-readable registry for workflows, templates, playbooks, and ch
 | BUNDLED-SKILLS | `skills/MANIFEST.yaml` | Live slash-skill SSOT; count derived from `required` |
 | DOC-STANDALONE | `docs/STANDALONE.md` | Self-contained SSOT guide |
 | DOC-USER-FLOW | `docs/USER-FLOW.md` | User interaction model |
-| DOC-AFK | `docs/AFK-TASK-RUN.md` | Server AFK guide |
+| DOC-AFK | `docs/AFK-TASK-RUN.md` | Local AFK guide (tmux, sequential, merge-before-done) |
 | ARTIFACT-REGISTRY | `ARTIFACT-REGISTRY.yaml` | Artifact types, paths, producers |
 
 ---

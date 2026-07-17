@@ -1,4 +1,4 @@
-# Server AFK — task-run
+# Local AFK — task-run
 
 Configured by **`/setup-ads` Phase 1.6** (`setup-task-run.sh`).
 
@@ -9,25 +9,28 @@ Configured by **`/setup-ads` Phase 1.6** (`setup-task-run.sh`).
 | Runtime | Grok Build (`grok`) |
 | Config | `ai-dev-os.yaml` → `task_run.agent` |
 | Auto-poll | `false` |
+| Mode | Local tmux, sequential, squash-merge, done after merge |
 
-## Commands (Ubuntu server)
+## Commands (this machine)
 
 ```bash
 cd /Users/imran/Documents/projects/ai-development-system
 
 # Start now — all ready-for-agent tickets:
-task-run-server.sh --agent grok
+task-run-local.sh --agent grok
 
 # One epic:
-task-run-server.sh --agent grok --epic <N>
+task-run-local.sh --agent grok --epic <N>
 
 # Resume after interruption (optional):
-task-run-server.sh --agent grok --continue
+task-run-local.sh --agent grok --continue
 
 # Status / attach:
-task-run-server.sh --status
-task-run-server.sh --attach
+task-run-local.sh --status
+task-run-local.sh --attach
 ```
+
+`task-run-server.sh` is a deprecated alias for `task-run-local.sh`.
 
 ## Auto-poll
 
@@ -41,8 +44,8 @@ task-run-poll.sh --agent grok --dry-run
 
 | Skill | Role |
 |-------|------|
-| `task-run` | Task manager loop |
-| `work-to-pr-v2` | Per-issue PR + state machine |
+| `task-run` | Task manager loop (sequential) |
+| `work-to-pr-v2` | Per-issue PR + safe merge + done after merge |
 | `tdd` | Subagent implementation |
 | `issue-spec-review` | Preflight |
 | `pr-readiness-check` | Before PR |
@@ -50,5 +53,6 @@ task-run-poll.sh --agent grok --dry-run
 ## Labels
 
 Issues must use `ready-for-agent` and `## Blocked by` per `docs/agents/triage-labels.md`.
+`done` = squash-merged into `dev`.
 
 Full guide: `$AI_DEV_OS_HOME/docs/AFK-TASK-RUN.md`

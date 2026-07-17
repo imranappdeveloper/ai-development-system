@@ -125,8 +125,8 @@ Present **overview only**:
 2. **Task table** — title + blocked-by per draft issue (no full ACs)
 
 ```text
-A) Publish and Start AFK on server (grok)
-B) Publish and Start AFK on server (agy)
+A) Publish and Start AFK (grok, local tmux)
+B) Publish and Start AFK (agy, local tmux)
 C) Not yet — change something
 ```
 
@@ -134,7 +134,7 @@ C) Not yet — change something
 
 | User choice | Action |
 |---|---|
-| **A / B** | Run plan-review, publish, hand off to task-run |
+| **A / B** | Run plan-review, publish, hand off to `task-run-local.sh` (sequential, merge-before-done) |
 | **C — small fix** | Edit lock doc + issue drafts; show overview again |
 | **C — scope change** | Re-grill affected lock-doc sections; regenerate drafts; show overview again |
 

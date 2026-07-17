@@ -115,18 +115,21 @@ See `docs/agents/engineering-standards.md`.
 
 Configured in **`/setup-ads` Phase 1.6** — see `docs/agents/task-run.md`.
 
-After GitHub issues published and user says **Start AFK on server**:
+After GitHub issues published and user says **Start AFK**:
 
-1. On Ubuntu server: `task-run-server.sh --agent grok|agy [--epic <N>]`
+1. Locally: `task-run-local.sh --agent grok|agy [--epic <N>]` (tmux)
 2. Auto-poll (if enabled): `task-run-poll.sh` — see `work/task-run/cron.example`
 3. Load **`$AI_DEV_OS_HOME/skills/task-run/SKILL.md`** as task manager
 4. Poll `ready-for-agent` issues; respect `## Blocked by`
-5. Subagent per issue + `/tdd`; ≤3 parallel (worktrees)
-6. PR → `done` immediately; agent starts next task; user merges PRs when ready
+5. Subagent per issue + `/tdd`; **strictly one at a time** (no parallel worktrees)
+6. PR to `dev` → verify conflict-free + required CI/checks + no blocking AI review → squash-merge → mark `done` only after merge → refresh local `dev` from `origin/dev` → next task
+7. **Stop the queue** on any unsafe merge or failure. **Never merge `dev` → `main`.**
 
-**No questions during AFK.** `needs-info` + epic comment; continue queue.
+**No questions during AFK.** `needs-info` + epic comment; continue only when not hard-stopped.
 
 Spec: **`$AI_DEV_OS_HOME/docs/AFK-TASK-RUN.md`**
+
+`task-run-server.sh` is a deprecated alias for `task-run-local.sh`.
 <!-- /ADS-BLOCK:afk-task-run -->
 
 <!-- ADS-BLOCK:user-flow -->
@@ -187,7 +190,7 @@ When the user runs **`/ads`**, `ads`, `start session`, or `preflight` on a **bou
 | User invoked `/ads` | Run full preflight (`ads-preflight.sh` → MCP probe → observe watch) |
 | User starts plan/code/bug without `/ads` or `/setup-ads` | Suggest `/ads` **once**; continue if declined |
 | `/setup-ads`, `start`, `new project` | Kickoff — not `/ads` |
-| `task-run` on Ubuntu server | AFK exempt |
+| `task-run` local tmux AFK | AFK exempt from `/ads` preflight |
 
 End session: `observe-event.sh run-end` on **`Done.`** or AFK handoff.
 <!-- /ADS-BLOCK:ads-session -->
@@ -247,7 +250,7 @@ Be honest. Never claim `✅ Used` without loading OS docs/skills and writing req
 | `yes` | Kickoff alignment OK |
 | `A` / `B` / `C` | Pick option on a fork question |
 | **Start coding** | Implement one coherent task or bug in the current chat |
-| **Start AFK on server** | Execute a multi-task batch through `/task-run` |
+| **Start AFK** | Execute a multi-task batch through `/task-run` (local tmux) |
 | `Done.` | Close out current work |
 | `Bug Fix: …` | Start bug path |
 

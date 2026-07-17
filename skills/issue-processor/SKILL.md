@@ -9,7 +9,7 @@ description: DEPRECATED — use work-to-pr-v2 or task-run. Do not load for AFK e
 
 | Use instead | When |
 |-------------|------|
-| `work-to-pr-v2` | Single issue or epic queue (per-issue loop) |
-| `task-run` | Server AFK orchestrator (delegates to `work-to-pr-v2`) |
+| `work-to-pr-v2` | Single issue or epic queue (per-issue loop; merge-before-done) |
+| `task-run` | Local tmux AFK orchestrator (sequential; delegates to `work-to-pr-v2`) |
 
 GitHub issues + PRs only — not `.scratch/` file loops.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # task-run-session.sh — tmux session health, GitHub queue signals, stale recovery
-# Source from task-run-server.sh / task-run-poll.sh
+# Source from task-run-local.sh / task-run-poll.sh (task-run-server.sh is deprecated alias)
 
 TASK_RUN_STALE_MINUTES="${TASK_RUN_STALE_MINUTES:-45}"
 

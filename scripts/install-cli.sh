@@ -20,12 +20,15 @@ info() { echo "  $1"; }
 mkdir -p "$BIN_DIR"
 chmod +x "$SCRIPT" "$ROOT/scripts/ai-paths.sh" "$ROOT/scripts/resolve-os-paths.sh" \
   "$ROOT/scripts/bind-project.sh" "$ROOT/scripts/task-run.sh" \
+  "$ROOT/scripts/task-run-local.sh" \
   "$ROOT/scripts/task-run-server.sh" \
   "$ROOT/scripts/task-run-poll.sh" \
   "$ROOT/scripts/setup-task-run.sh" \
   "$ROOT/scripts/lib/task-run-agent.sh" \
   "$ROOT/scripts/lib/task-run-session.sh" \
+  "$ROOT/scripts/lib/task-run-merge.sh" \
   "$ROOT/scripts/test-task-run-session.sh" \
+  "$ROOT/scripts/test-task-run-local.sh" \
   "$ROOT/scripts/setup-graphify.sh" \
   "$ROOT/scripts/sync-project.sh" \
   "$ROOT/scripts/usage-feedback.sh" \
@@ -76,6 +79,8 @@ ln -sf "$ROOT/scripts/check-cli.sh" "$BIN_DIR/check-cli"
 ln -sf "$ROOT/scripts/check-integration.sh" "$BIN_DIR/check-integration"
 ln -sf "$ROOT/scripts/ads-preflight.sh" "$BIN_DIR/ads-preflight"
 ln -sf "$ROOT/scripts/task-run.sh" "$BIN_DIR/task-run"
+ln -sf "$ROOT/scripts/task-run-local.sh" "$BIN_DIR/task-run-local"
+# Deprecated compat alias — prefer task-run-local
 ln -sf "$ROOT/scripts/task-run-server.sh" "$BIN_DIR/task-run-server"
 ln -sf "$ROOT/scripts/task-run-poll.sh" "$BIN_DIR/task-run-poll"
 ln -sf "$ROOT/scripts/usage-feedback.sh" "$BIN_DIR/usage-feedback"
@@ -88,7 +93,8 @@ info "Linked: $BIN_DIR/check-integration"
 info "Linked: $BIN_DIR/ads-preflight"
 info "Linked: $BIN_DIR/ai-bind"
 info "Linked: $BIN_DIR/task-run"
-info "Linked: $BIN_DIR/task-run-server"
+info "Linked: $BIN_DIR/task-run-local"
+info "Linked: $BIN_DIR/task-run-server (deprecated → local)"
 info "Linked: $BIN_DIR/task-run-poll"
 info "Linked: $BIN_DIR/sync-project"
 info "Linked: $BIN_DIR/usage-feedback"
@@ -185,7 +191,7 @@ echo "Verify:"
 echo "  source ~/.zshrc    # Mac"
 echo "  hash -r"
 echo "  check-cli"
-echo "  which ai-new ai-paths task-run task-run-server task-run-poll grok agy"
+echo "  which ai-new ai-paths task-run task-run-local task-run-poll grok agy"
 echo ""
 echo "In project chat:"
 echo "  /ads              # session preflight (bound projects)"

@@ -59,17 +59,22 @@ elif [[ -x "$_h/scripts/ai-paths.sh" ]]; then
 else
   _fail "ai-paths"
 fi
+if command -v task-run-local >/dev/null 2>&1; then
+  _ok "task-run-local → $(command -v task-run-local)"
+elif [[ -x "$_h/scripts/task-run-local.sh" ]]; then
+  _warn "task-run-local not on PATH — run install-cli.sh"
+fi
 if command -v task-run-server >/dev/null 2>&1; then
-  _ok "task-run-server → $(command -v task-run-server)"
+  _ok "task-run-server (deprecated alias) → $(command -v task-run-server)"
 elif [[ -x "$_h/scripts/task-run-server.sh" ]]; then
-  _warn "task-run-server not on PATH — run install-cli.sh"
+  _warn "task-run-server not on PATH — run install-cli.sh (compat alias)"
 fi
 if command -v grok >/dev/null 2>&1; then
-  _ok "grok (server AFK agent)"
+  _ok "grok (local AFK agent)"
 elif command -v agy >/dev/null 2>&1; then
-  _ok "agy (server AFK agent)"
+  _ok "agy (local AFK agent)"
 else
-  _warn "neither grok nor agy on PATH — install on Ubuntu server for AFK"
+  _warn "neither grok nor agy on PATH — install for local AFK"
 fi
 
 # Bundled skills — SSOT in $AI_DEV_OS_HOME/skills/

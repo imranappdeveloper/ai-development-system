@@ -51,7 +51,7 @@ Setup does not require the user to read files under `work/` or `playbooks/`.
 | Alignment summary is correct | `yes` |
 | A real fork appears | `A`, `B`, or `C` |
 | One coherent task is ready | `Start coding` |
-| A multi-task batch is ready | `Start AFK on server` |
+| A multi-task batch is ready | `Start AFK` (local tmux) |
 
 ## Related guides
 

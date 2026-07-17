@@ -8,7 +8,7 @@ See [release/v1.1/PLATFORM-MANIFEST.md](./release/v1.1/PLATFORM-MANIFEST.md).
 
 - [x] 19 bundled slash skills (`skills/MANIFEST.yaml`)
 - [x] grok + agy symlinks via `install-cli.sh`
-- [x] `/setup-ads` + `/setup-task-run` + server AFK stack
+- [x] `/setup-ads` + `/setup-task-run` + local AFK stack (tmux sequential)
 - [x] User flows (`USER-FLOW`, `AFK-TASK-RUN`, `STANDALONE`)
 - [x] Done-at-PR-create policy
 - [x] `verify-standalone.sh` gate
@@ -29,7 +29,7 @@ See [release/v1.0/ROADMAP-v2.md](./release/v1.0/ROADMAP-v2.md) § v1.2 and [FUTU
 
 - [ ] Runtime agent E2E harness
 - [x] `task-run` delegates full `work-to-pr-v2`; `issue-processor` removed from AFK chain
-- [x] Canonical path: `plan-to-issue-v2` → `task-run-server` (no `--execute`)
+- [x] Canonical path: `plan-to-issue-v2` → `task-run-local` (no `--execute`)
 - [ ] `12-qa-scenarios.md` rollout (31 playbooks)
 - [ ] Meta skills (`MS-*`) promotion
 - [ ] AFK security hardening doc

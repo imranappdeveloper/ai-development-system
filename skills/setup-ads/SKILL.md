@@ -124,9 +124,9 @@ Create GitHub labels if missing (`ready-for-agent`, `in-progress`, `done`, `need
 
 ---
 
-## Phase 1.6 — Server AFK (`/setup-task-run`)
+## Phase 1.6 — Local AFK (`/setup-task-run`)
 
-**Required** before `task-run-server.sh` / Phase 7 Start AFK.
+**Required** before `task-run-local.sh` / Phase 7 Start AFK.
 
 Load: `$AI_DEV_OS_HOME/skills/setup-task-run/SKILL.md`
 
@@ -134,7 +134,7 @@ Load: `$AI_DEV_OS_HOME/skills/setup-task-run/SKILL.md`
 
 | # | Question | Options |
 |---|----------|---------|
-| Q1 | Server AFK agent | A) grok B) agy |
+| Q1 | Local AFK agent | A) grok B) agy |
 | Q2 | Auto-poll new tickets | A) yes (`cron.example`) B) manual only |
 
 Then run:
@@ -293,7 +293,7 @@ After the requirement check and any justified planning artifacts, classify the w
 | Shape | Action |
 |-------|--------|
 | One coherent task, few related files, no useful parallelism | Short plan → **Start coding** → explicit `/implement`; no lock doc required |
-| Independently executable tasks, useful parallelism, or multiple PRs | Explicit `/to-spec` if needed → explicit `/to-tickets` → batch overview → **Start AFK** |
+| Independently executable tasks or multiple PRs (sequential AFK) | Explicit `/to-spec` if needed → explicit `/to-tickets` → batch overview → **Start AFK** |
 
 Do not publish issues solely to satisfy process. For the batch lane, show:
 
@@ -307,12 +307,12 @@ Tasks (epic draft):
 1. … — blocked by: none
 2. … — blocked by: #1
 
-A) Publish and Start AFK on server (configured agent)
+A) Publish and Start AFK (configured agent, local tmux)
 B) Change the batch or execution agent
 C) Not yet — change something
 ```
 
-| **A** | Publish issues and start `task-run-server.sh` with the configured agent |
+| **A** | Publish issues and start `task-run-local.sh` with the configured agent |
 | **B** | Adjust tasks or choose grok/agy; show overview again |
 | **C — scope change** | Re-grill affected screens; show overview again |
 
@@ -320,27 +320,29 @@ User never reads ticket bodies or internal planning artifacts unless they ask. U
 
 ---
 
-## Phase 7 — Start AFK (server only)
+## Phase 7 — Start AFK (local tmux)
 
 When user picks **A** in the batch overview — **do not implement in this chat**.
 
-1. On the Ubuntu server, from `project_root`:
+1. On this machine, from `project_root`:
 
 ```bash
-task-run-server.sh --agent grok --epic <N>   # Grok Build
-task-run-server.sh --agent agy --epic <N>    # Antigravity (agy)
+task-run-local.sh --agent grok --epic <N>   # Grok Build
+task-run-local.sh --agent agy --epic <N>    # Antigravity (agy)
 # or all ready tickets:
-task-run-server.sh --agent agy
+task-run-local.sh --agent agy
 # auto-poll when new tickets land:
 task-run-poll.sh --agent agy
 ```
 
-2. Script starts **tmux** + **grok** automatically — processes all unblocked `ready-for-agent` issues via `/task-run --server`
-3. Agent marks `done` when PR opens and continues queue — you merge PRs when ready (no agent wait)
+2. Script starts **tmux** + agent — processes unblocked `ready-for-agent` issues **one at a time** via `/task-run --local`
+3. Per task: PR to `dev` → gates (conflict-free + required checks + AI review **SAFE**) → **squash-merge** → mark `done` only after merge → refresh local `dev` from `origin/dev` → next. **Stop** on unsafe merge. **Never merge `dev` → `main`.**
 
-Attach: `task-run-server.sh --attach` | Status: `task-run-server.sh --status`
+Attach: `task-run-local.sh --attach` | Status: `task-run-local.sh --status`
 
-For one coherent task or bug, remain in the current chat and implement after **Start coding**; no GitHub queue or server is required.
+`task-run-server.sh` is a **deprecated** alias for `task-run-local.sh`.
+
+For one coherent task or bug, remain in the current chat and implement after **Start coding**; no GitHub queue is required.
 
 Reference `$AI_DEV_OS_HOME/docs/AFK-TASK-RUN.md` + `USER-FLOW.md`.
 
@@ -352,7 +354,7 @@ Reference `$AI_DEV_OS_HOME/docs/AFK-TASK-RUN.md` + `USER-FLOW.md`.
 - Grill on standard practices (lint rules, TDD ceremony, repo layout) unless user asks
 - Dump playbooks or `work/` specs on user
 - Ask Approve intake / frame / plan / decompose
-- Implement multi-task batches in setup-ads chat (use `task-run-server.sh` — never `--execute`)
+- Implement multi-task batches in setup-ads chat (use `task-run-local.sh` — never `--execute`)
 - Implement without **Start AFK** (batch) or **Start coding** (one coherent task/bug)
 - Self-approve gates (record internally when user picks options or Start AFK/coding)
 - Omit OS status footer (last line)

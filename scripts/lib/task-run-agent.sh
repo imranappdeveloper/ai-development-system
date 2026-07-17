@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # task-run-agent.sh — resolve and launch grok | agy for AFK task manager
-# Source from task-run-server.sh / task-run-poll.sh
+# Source from task-run-local.sh / task-run-poll.sh (task-run-server.sh is deprecated alias)
 
 _task_run_resolve_agent() {
   local project_dir="$1"

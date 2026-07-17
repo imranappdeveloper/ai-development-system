@@ -1,6 +1,6 @@
 # AI PR review — AFK post-create step
 
-Mandatory after every AFK `gh pr create`. Advisory only — issue stays `done`; human merges.
+Mandatory after every AFK `gh pr create`. Blocking findings stop squash-merge and stop the queue. Issue is marked `done` only after merge.
 
 **Lock doc:** `work/requirement-lock.md` → "AFK PR flow — auto AI review"
 
@@ -8,7 +8,7 @@ Mandatory after every AFK `gh pr create`. Advisory only — issue stays `done`; 
 
 ## When
 
-- Immediately after step 6 (`gh pr create`) and `done` label applied
+- Immediately after step 6 (`gh pr create`) — **before** merge gates
 - Every AFK PR — no skip rules
 - Manual PRs: use `/review --pr` on demand only
 

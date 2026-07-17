@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# task-run-poll.sh — cron/systemd: start/resume task-run-server when work is queued
+# task-run-poll.sh — cron/systemd: start/resume task-run-local when work is queued
 #
 # Usage:
 #   task-run-poll.sh [--agent grok|agy] [--epic N] [--dry-run]
@@ -15,7 +15,7 @@ done
 OS_HOME="$(cd "$(dirname "$_self")/.." && pwd)"
 LIB_AGENT="$OS_HOME/scripts/lib/task-run-agent.sh"
 LIB_SESSION="$OS_HOME/scripts/lib/task-run-session.sh"
-SERVER="$OS_HOME/scripts/task-run-server.sh"
+LOCAL_RUNNER="$OS_HOME/scripts/task-run-local.sh"
 
 die() { echo "ERROR: $1" >&2; exit 1; }
 info() { echo "  $1"; }
@@ -23,7 +23,7 @@ warn() { echo "  WARN: $1"; }
 
 usage() {
   cat <<EOF
-Task Run Poll — auto-start/resume server AFK
+Task Run Poll — auto-start/resume local AFK
 
 Usage:
   $(basename "$0") [--agent grok|agy] [--epic N] [--dry-run]
@@ -75,7 +75,7 @@ source "$LIB_SESSION"
 PROJECT_ROOT="$(pwd)"
 [[ -d "$PROJECT_ROOT/.git" ]] || die "Not a git repo: $PROJECT_ROOT"
 command -v gh >/dev/null 2>&1 || die "gh CLI required"
-[[ -x "$SERVER" ]] || die "Missing: $SERVER"
+[[ -x "$LOCAL_RUNNER" ]] || die "Missing: $LOCAL_RUNNER"
 
 AGENT="$(_task_run_resolve_agent "$PROJECT_ROOT" "$AGENT_FLAG")"
 _task_run_verify_agent "$AGENT"
@@ -117,14 +117,14 @@ ARGS=(--agent "$AGENT" --force)
 [[ -n "$EPIC" ]] && ARGS+=(--epic "$EPIC")
 if [[ "$ACTION" == "continue" ]]; then
   ARGS+=(--continue)
-  info "Starting: task-run-server.sh ${ARGS[*]}"
+  info "Starting: task-run-local.sh ${ARGS[*]}"
 else
-  info "Starting: task-run-server.sh ${ARGS[*]}"
+  info "Starting: task-run-local.sh ${ARGS[*]}"
 fi
 
 if [[ "$DRY_RUN" == true ]]; then
-  info "dry-run — would run task-run-server.sh"
+  info "dry-run — would run task-run-local.sh"
   exit 0
 fi
 
-"$SERVER" "${ARGS[@]}"
+"$LOCAL_RUNNER" "${ARGS[@]}"

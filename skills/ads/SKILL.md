@@ -4,7 +4,7 @@ description: >
   ADS session preflight on bound projects — blocking integration checks, live MCP
   survey probe (warn), observe watch, and context-aware handoff to planning or
   coding. Use when user runs /ads, ads, start session, preflight, or needs to
-  confirm AI Dev OS is ready before work. Not for kickoff (/setup-ads) or Ubuntu AFK.
+  confirm AI Dev OS is ready before work. Not for kickoff (/setup-ads) or local AFK.
 ---
 
 # ADS — Session Preflight
@@ -14,7 +14,7 @@ description: >
 | Not this | Use instead |
 |----------|-------------|
 | Greenfield/brownfield kickoff | `/setup-ads` |
-| Ubuntu `task-run` / AFK server | Server telemetry via `task-run` (exempt) |
+| Local `task-run` / AFK tmux | AFK telemetry via `task-run-local` (exempt) |
 | Full integration audit | `check-integration` |
 
 **SSOT:** `work/requirement-lock.md` (REQ-LOCK-002) when present.
@@ -99,7 +99,7 @@ observe.sh watch --interval 60   # background terminal; auto run-start if no ses
 If no watch yet and you need a session before other work: `observe-event.sh run-start --skill ads` (skip when `.current-run` already active).
 
 - **One run per Mac session** — do not `run-start` again when switching to `/grill-me`, `/plan-to-issue-v2`, `/tdd`, etc.
-- **`run-end`** when user says `Done.` or hands off to AFK (`task-run-server.sh`):
+- **`run-end`** when user says `Done.` or hands off to AFK (`task-run-local.sh`):
 
 ```bash
 observe-event.sh run-end --status ok   # or fail

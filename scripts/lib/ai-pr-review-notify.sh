@@ -45,15 +45,13 @@ _ai_pr_review_issue_body() {
   local pr_url="$1"
   local ai_line="$2"
   cat <<EOF
-> *Task complete — PR ready for review.*
+> *PR opened — merge gates next (local AFK).*
 
 ${pr_url}
 
 AI review: ${ai_line}
 
-Submit the PENDING review on the PR Files tab when ready.
-
-Human: merge when ready. Agent queue continues — dependents unblocked.
+Agent squash-merges into dev only when conflict-free, required checks pass, and AI review is not blocking. done is applied only after merge; dependents unblock after merge.
 EOF
 }
 

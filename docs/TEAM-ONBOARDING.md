@@ -67,7 +67,7 @@ Existing project: <what it does> — <current goal>
 - Commit portable project bindings: `AGENTS.md`, `ai-dev-os.yaml`, relevant `docs/agents/`, and agreed context.
 - Do not commit machine-local overrides or secrets.
 - Use **Start coding** for one coherent task or bug.
-- Use **Start AFK on server** for independently executable batches.
+- Use **Start AFK** (local tmux) for independently executable batches.
 - Merge AFK-created PRs according to the repository's review policy.
 
 ## Command reference
@@ -79,7 +79,7 @@ Existing project: <what it does> — <current goal>
 | `check-integration` | Validate a bound project |
 | `/setup-ads` | Establish foundational project context |
 | `/ads` | Run the routine session preflight |
-| `task-run-server.sh` | Execute a multi-task AFK batch on Ubuntu |
+| `task-run-local.sh` | Execute a multi-task AFK batch locally (tmux, sequential) |
 
 ## Troubleshooting
 

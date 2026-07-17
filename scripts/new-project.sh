@@ -434,7 +434,7 @@ GITIGNORE
     "$ROOT/scripts/setup-graphify.sh" "$PROJECT_DIR" || info "graphify — setup skipped or partial"
   fi
 
-  # --- task-run server AFK (agent config, work/task-run/, docs/agents/task-run.md) ---
+  # --- task-run local AFK (agent config, work/task-run/, docs/agents/task-run.md) ---
   if [[ -x "$ROOT/scripts/setup-task-run.sh" ]]; then
     echo ""
     "$ROOT/scripts/setup-task-run.sh" "$PROJECT_DIR" --no-poll || info "task-run — setup skipped or partial"

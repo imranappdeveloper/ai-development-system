@@ -17,10 +17,10 @@ Used by `/work-to-pr-v2` during execution (not general triage):
 | Label | Meaning |
 |---|---|
 | `in-progress` | Agent claimed issue; branch exists |
-| `done` | Agent work complete — PR opened. Unblocks dependents. Human merges when ready. |
-| `pr-open` | Legacy only — repair to `done` on state sync |
+| `done` | Agent work complete — PR **squash-merged** into `dev`. Unblocks dependents only after merge. |
+| `pr-open` | Legacy only — repair on state sync (`in-progress` if PR still open; `done` if already merged) |
 
-Create `done` on GitHub if missing: `gh label create "done" --description "Agent complete — PR opened"`.
+Create `done` on GitHub if missing: `gh label create "done" --description "Agent complete — PR squash-merged into dev"`.
 
 When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the corresponding label string from this table.
 

@@ -66,15 +66,19 @@ for guide in docs/GETTING-STARTED.md docs/SETUP-ADS.md docs/PROJECT-KICKOFF.md d
 done
 
 # 5. CLI scripts executable
-for s in install-cli.sh check-cli.sh check-integration.sh ads-preflight.sh new-project.sh task-run.sh task-run-server.sh \
+for s in install-cli.sh check-cli.sh check-integration.sh ads-preflight.sh new-project.sh task-run.sh \
+  task-run-local.sh task-run-server.sh \
   task-run-poll.sh setup-task-run.sh setup-graphify.sh sync-project.sh \
   issue-spec-check.sh issue-context-pack.sh afk-state-sync.sh grill-intake.py \
-  test-task-run-session.sh test-usage-snapshot.sh test-check-integration.sh \
+  test-task-run-session.sh test-task-run-local.sh test-usage-snapshot.sh test-check-integration.sh \
   test-issue-spec-check.sh test-issue-context-pack.sh test-afk-state-sync.sh test-grill-intake.sh \
   test-ads-preflight.sh usage-feedback.sh observe.sh observe-event.sh test-observe.sh ai-paths.sh; do
   [[ -x "$ROOT/scripts/$s" ]] || die "not executable: scripts/$s"
 done
 ok "CLI scripts executable"
+# merge policy lib (sourced; not required executable but must exist)
+[[ -f "$ROOT/scripts/lib/task-run-merge.sh" ]] || die "missing: scripts/lib/task-run-merge.sh"
+ok "task-run-merge policy lib present"
 
 for s in resolve-skill-capability.sh test-resolve-skill-capability.sh test-sync-project.sh; do
   [[ -x "$ROOT/scripts/$s" ]] || die "not executable: scripts/$s"

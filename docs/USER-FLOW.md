@@ -62,23 +62,23 @@ Escalate to full planning when any of these applies:
 
 When none applies, do not create intake, discovery, PRD, issue, or requirement-lock artifacts.
 
-### AFK (server — `task-run-server.sh`)
+### AFK (local — `task-run-local.sh`)
 
 After tasks published and you approve the overview:
 
 ```
-task manager → subagent + /tdd per task → PR → next unblocked → until queue empty
+task manager → one issue at a time → PR to dev → gates → squash-merge → done → refresh dev → next
 ```
 
 | Mode | Where | Concurrency |
 |------|-------|-------------|
-| **Start AFK on server** | `task-run-server.sh --agent grok\|agy` (tmux + auto-start) | up to 3 parallel |
+| **Start AFK** | `task-run-local.sh --agent grok\|agy` (local tmux) | **one at a time** |
 
-**Batch code runs on the server only.** Grill and planning can happen on any machine; implementation does not.
+**Batch code runs locally via tmux.** Grill and planning can happen on any machine; AFK implementation uses the machine where you start `task-run-local.sh`.
 
-**During AFK:** no questions. Agents read lock doc + issue slice; spot-check named files only. Ambiguity → `needs-info` + epic comment; queue continues.
+**During AFK:** no questions. Agents read lock doc + issue slice; spot-check named files only. Ambiguity → `needs-info` + epic comment. **Stop the queue** on unsafe merge or failure.
 
-**You merge PRs on GitHub when ready** — agent marks `done` at PR create and continues to next task without waiting.
+**Agent squash-merges** into `dev` after conflict-free + required checks + AI review **SAFE** (fail-closed: missing/skipped/blocking stops the queue); marks `done` only after merge; refreshes local `dev` from `origin/dev`. **Never merges `dev` → `main`.**
 
 See [AFK-TASK-RUN.md](./AFK-TASK-RUN.md).
 
@@ -119,7 +119,7 @@ After the requirement check and any justified planning, classify the work by exe
 | Shape | Lane |
 |-------|------|
 | One coherent task; few related files; one verification result | **Start coding** in this chat |
-| Independently executable tasks; useful parallelism; multiple PRs | **Start AFK** through `/task-run` |
+| Independently executable tasks; multiple PRs (sequential AFK) | **Start AFK** through `/task-run` |
 
 For direct work, show a short plan:
 
@@ -147,16 +147,16 @@ Tasks for buy-now (epic draft):
 2. buy-now button on lot detail — blocked by: #1
 3. checkout short-circuit — blocked by: #2
 
-A) Publish and Start AFK on server (configured agent)
+A) Publish and Start AFK (configured agent, local tmux)
 B) Change the batch or execution agent
 C) Not yet — change something
 
-I recommend A on Ubuntu.
+I recommend A on this machine with task-run-local.sh.
 ```
 
 | User says | Agent does |
 |-----------|------------|
-| **A** | Publish issues + `task-run-server.sh --agent <configured> [--epic N]` |
+| **A** | Publish issues + `task-run-local.sh --agent <configured> [--epic N]` |
 | **B** | Adjust tasks or choose grok/agy, then show the overview again |
 | **C — scope change** | Re-grill affected screens, update lock doc, show overview again |
 
@@ -166,11 +166,11 @@ User never reads full issue bodies. All doubts cleared **before** Start AFK.
 
 ### 4. Code (AFK — no human)
 
-Task manager spawns subagent per runnable issue. Subagent reads lock doc section + issue; **spot-checks** named files only (no requirement re-discovery). On PR create → `done` → next unblocked task.
+Task manager processes **one issue at a time**. Subagent reads lock doc section + issue; **spot-checks** named files only. Full path: implement → review → PR to `dev` → gates → squash-merge → `done` after merge → refresh `origin/dev` → next. Stop on unsafe merge.
 
 ### 5. Done
 
-Epic complete when all children are `done` (PR opened). You **merge PRs on GitHub when ready** — agent does not wait.
+Epic complete when all children are `done` (**merged** into `dev`). Release `dev` → `main` remains manual.
 
 ---
 
@@ -203,7 +203,7 @@ Max **2** user decision points per bug: plan options + Start coding.
 |--------|------|
 | `yes` | After kickoff or lock-doc alignment summary |
 | `A` / `B` / `C` | Any fork or overview gate question |
-| **Start AFK on server** | After overview approved |
+| **Start AFK** | After overview approved (local tmux) |
 | **Start coding** | One coherent task or bug; no GitHub queue required |
 | `Done.` | Optional — close out work |
 | `/feedback` | Report OS friction anytime |

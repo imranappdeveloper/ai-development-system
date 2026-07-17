@@ -39,7 +39,7 @@ Usage:
 Reads local_survey from ai-dev-os.local.yaml (M2 auto-detect if omitted).
 Ubuntu AFK: keep local_survey.enabled: false — script prints skip, no config changes.
 
-Does not modify Ubuntu server task-run. Fails closed to cloud when Ollama is down.
+Does not modify local AFK task-run. Fails closed to cloud when Ollama is down.
 EOF
       exit 0
       ;;
