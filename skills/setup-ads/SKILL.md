@@ -336,7 +336,7 @@ task-run-poll.sh --agent agy
 ```
 
 2. Script starts **tmux** + agent — processes unblocked `ready-for-agent` issues **one at a time** via `/task-run --local`
-3. Per task: PR to `dev` → gates (conflict-free + required checks + AI review **SAFE**) → **squash-merge** → mark `done` only after merge → refresh local `dev` from `origin/dev` → next. **Stop** on unsafe merge. **Never merge `dev` → `main`.**
+3. Per task: one compact review (SAFE|BLOCKING) → PR to `dev` → gates (conflict-free + required checks + **reused** AI verdict **SAFE** only; fail-closed on NONE/SKIPPED/UNKNOWN/BLOCKING) → **squash-merge** → mark `done` only after merge → refresh local `dev` from `origin/dev` → next. **Stop** on unsafe merge. **Never merge `dev` → `main`.**
 
 Attach: `task-run-local.sh --attach` | Status: `task-run-local.sh --status`
 

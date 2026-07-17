@@ -146,7 +146,7 @@ Follow **`$AI_DEV_OS_HOME/docs/USER-FLOW.md`** — SSOT for how you talk to the 
 
 **Direct lane:** one coherent task, a few related files, no useful parallelism → **Start coding** in the current chat. **Batch lane:** independently executable tasks or multiple PRs → **Start AFK** + `/task-run`.
 
-**Lean direct path:** requirement check → relevant context → short plan → **Start coding** authorization → explicitly recommend `/implement` → Matt TDD + code review → done. Do not create planning artifacts unless ambiguity, multiple journeys, architectural impact, or batch execution makes them useful.
+**Lean direct path:** requirement check → relevant context → short plan → **Start coding** authorization → explicitly recommend `/implement` → Matt TDD + **compact code-review** (one-pass SAFE|BLOCKING; no parallel Standards/Spec agents) → done. Do not create planning artifacts unless ambiguity, multiple journeys, architectural impact, or batch execution makes them useful.
 
 **Never** ask user to read spec documents. Never implement without the selected coding gate.
 <!-- /ADS-BLOCK:user-flow -->
@@ -214,7 +214,7 @@ End session: `observe-event.sh run-end` on **`Done.`** or AFK handoff.
 
 1. Resolve `implement`; if missing, stop with install guidance
 2. User invokes `/implement` explicitly
-3. Matt `implement` composes TDD and code review using its upstream invocation policy
+3. Matt `implement` composes TDD; **compact code-review** (`/code-review` or AFK `review-requirement`) is one-pass SAFE|BLOCKING with verdict reuse for PR/merge — never parallel Standards/Spec agents
 4. ADS records only authorization and handoff state
 <!-- /ADS-BLOCK:implementation-tdd -->
 

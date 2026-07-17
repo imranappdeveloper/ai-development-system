@@ -111,7 +111,7 @@ Templates in `$AI_DEV_OS_HOME/templates/systemd/` (optional).
 3. Queue: unblocked + `ready-for-agent` only
 4. **Strictly sequential — one task at a time** (no parallel worktrees)
 5. Subagent per issue + full `work-to-pr-v2` loop
-6. Per task: test + review → PR into `dev` → verify conflict-free + required CI/checks + AI review **SAFE** (fail-closed: `NONE`/`SKIPPED`/`BLOCKING` stop) → **squash-merge safely** → **mark `done` only after merge** → **refresh local `dev` from `origin/dev`** → select next task
+6. Per task: test + **one compact review pass** (requirement fit / bugs / critical risks / critical standards → explicit **SAFE**\|**BLOCKING**) → PR into `dev` → AI PR step **reuses persisted verdict** (no second diff analysis) → verify conflict-free + required CI/checks + AI review **SAFE** only (fail-closed: `NONE`/`SKIPPED`/`UNKNOWN`/`BLOCKING` stop) → **squash-merge safely** → **mark `done` only after merge** → **refresh local `dev` from `origin/dev`** → select next task
 7. **Stop the queue** on any unsafe merge or failure
 8. **Never merge `dev` → `main`**
 9. Loop until queue empty or stopped

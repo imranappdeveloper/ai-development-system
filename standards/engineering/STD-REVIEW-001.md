@@ -52,6 +52,7 @@ Produce or update review artifact (`TP-review`) or WR note with:
 
 - Agent review does not satisfy H-VERIFY alone — human gate remains advisory model per **docs/GOVERNANCE.md**
 - Agent MUST NOT approve its own implement output without separate review pass
+- On ADS-bound projects agents MUST use **compact one-pass** review (`skills/code-review` / `review-requirement`): single combined **SAFE**|**BLOCKING** verdict; MUST NOT spawn parallel Standards/Spec review agents; MUST NOT re-analyze the diff for GitHub/AFK merge when a persisted verdict exists; only **SAFE** permits auto-merge (fail-closed)
 
 ### Severity (MUST)
 

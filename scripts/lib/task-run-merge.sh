@@ -39,7 +39,7 @@ _task_run_is_forbidden_merge() {
 # Args: mergeable checks ai_review base head
 #   mergeable: MERGEABLE|CONFLICTING|UNKNOWN
 #   checks:    SUCCESS|FAILURE|PENDING|NONE
-#   ai_review: SAFE only permits merge; BLOCKING|SKIPPED|NONE → unsafe-ai-review
+#   ai_review: SAFE only permits merge; BLOCKING|SKIPPED|NONE|UNKNOWN → unsafe-ai-review
 #   base:      branch name
 #   head:      branch name
 # Prints: safe | unsafe-conflict | unsafe-checks | unsafe-ai-review | unsafe-base | unsafe-head
@@ -88,10 +88,11 @@ _task_run_merge_safety() {
       ;;
   esac
 
-  # Fail closed: only explicit SAFE permits merge. NONE and SKIPPED stop the queue.
+  # Fail closed: only explicit SAFE permits merge.
+  # BLOCKING | NONE | SKIPPED | UNKNOWN | anything else → stop the queue.
   case "$ai_review" in
     SAFE) ;;
-    BLOCKING|NONE|SKIPPED|*)
+    BLOCKING|NONE|SKIPPED|UNKNOWN|*)
       echo "unsafe-ai-review"
       return 0
       ;;

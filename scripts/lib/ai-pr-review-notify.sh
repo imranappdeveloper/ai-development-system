@@ -1,11 +1,33 @@
 #!/usr/bin/env bash
 # ai-pr-review-notify.sh — parse AFK review output; post PR flag + issue one-liner
+# Prefer compact ## Verdict SAFE|BLOCKING (scripts/lib/compact-code-review.sh).
 
 _ai_pr_review_count_bugs() {
   local review_file="$1"
-  local count
+  local count=0
   [[ -f "$review_file" ]] || { echo 0; return; }
+  # Legacy bundled review shape
   count="$(grep -cE '^### Issue [0-9]+ -- Severity: bug$' "$review_file" 2>/dev/null || true)"
+  # Compact report: BLOCKER findings or explicit BLOCKING verdict
+  if grep -qE '^### \[BLOCKER\]' "$review_file" 2>/dev/null; then
+    local b
+    b="$(grep -cE '^### \[BLOCKER\]' "$review_file" 2>/dev/null || true)"
+    count=$((count + ${b:-0}))
+  fi
+  if grep -qE '^##[ \t]+Verdict[ \t]*$' "$review_file" 2>/dev/null; then
+    local v
+    v="$(awk '
+      /^##[ \t]+Verdict[ \t]*$/ { show=1; next }
+      show && /^## / { exit }
+      show {
+        gsub(/[`* \t]/, "", $0)
+        if (length($0)) { print toupper($0); exit }
+      }
+    ' "$review_file")"
+    if [[ "$v" == "BLOCKING" && "$count" -eq 0 ]]; then
+      count=1
+    fi
+  fi
   echo "${count:-0}"
 }
 
@@ -13,6 +35,23 @@ _ai_pr_review_recommendation() {
   local review_file="$1"
   local bugs="$2"
   local rec=""
+
+  # Compact contract: explicit SAFE | BLOCKING wins
+  if [[ -f "$review_file" ]] && grep -qE '^##[ \t]+Verdict[ \t]*$' "$review_file" 2>/dev/null; then
+    local v
+    v="$(awk '
+      /^##[ \t]+Verdict[ \t]*$/ { show=1; next }
+      show && /^## / { exit }
+      show {
+        gsub(/[`* \t]/, "", $0)
+        if (length($0)) { print toupper($0); exit }
+      }
+    ' "$review_file")"
+    case "$v" in
+      SAFE) echo "✅ Safe to merge"; return 0 ;;
+      BLOCKING) echo "⚠️ Fix before merge"; return 0 ;;
+    esac
+  fi
 
   if [[ -f "$review_file" ]]; then
     rec="$(awk '
@@ -37,7 +76,8 @@ _ai_pr_review_recommendation() {
       echo "$rec"
     fi
   else
-    echo "✅ Safe to merge"
+    # Fail-closed when no explicit safe signal
+    echo "⚠️ Fix before merge"
   fi
 }
 

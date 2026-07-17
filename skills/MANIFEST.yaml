@@ -21,6 +21,7 @@ capabilities:
   implement: implement
   test: tdd
   diagnose: diagnosing-bugs
+  # ADS compact one-pass (SAFE|BLOCKING); supersedes Matt parallel Standards/Spec on bound projects
   review: code-review
   architecture: improve-codebase-architecture
   prototype: prototype
@@ -37,10 +38,21 @@ matt_engineering_core:
   model_invoked:
     - tdd
     - diagnosing-bugs
+    # ADS ships compact code-review; Matt parallel two-axis is not used on bound projects
     - code-review
     - prototype
     - domain-modeling
     - improve-codebase-architecture
+
+# Compact review policy (global): one pass, SAFE|BLOCKING, verdict reuse, fail-closed merge
+compact_code_review:
+  passes: 1
+  parallel_agents: forbidden
+  verdicts: [SAFE, BLOCKING]
+  merge_requires: SAFE
+  fail_closed: [BLOCKING, NONE, SKIPPED, UNKNOWN]
+  persist: work/review-requirement/issue-<N>-latest.md
+  lib: scripts/lib/compact-code-review.sh
 
 retained_ads_utilities:
   - ads
@@ -75,6 +87,7 @@ required:
   - issue-spec-review
   - pr-readiness-check
   - review-requirement
+  - code-review
   - tdd
   # Bug path
   - triage

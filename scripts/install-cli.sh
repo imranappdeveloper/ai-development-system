@@ -58,6 +58,8 @@ chmod +x "$SCRIPT" "$ROOT/scripts/ai-paths.sh" "$ROOT/scripts/resolve-os-paths.s
   "$ROOT/scripts/lib/issue-context-pack.sh" \
   "$ROOT/scripts/lib/afk-state-sync.sh" \
   "$ROOT/scripts/lib/ai-pr-review-notify.sh" \
+  "$ROOT/scripts/lib/compact-code-review.sh" \
+  "$ROOT/scripts/test-compact-code-review.sh" \
   "$ROOT/scripts/test-issue-spec-check.sh" \
   "$ROOT/scripts/test-issue-context-pack.sh" \
   "$ROOT/scripts/test-afk-state-sync.sh" \

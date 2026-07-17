@@ -27,7 +27,7 @@ ADS utilities
 | Direct implementation flow | `implement` | 3 |
 | `tdd` | Matt `tdd` | 3 |
 | `diagnose` | `diagnosing-bugs` | 3 |
-| Review skills | `code-review` | 3 |
+| Review skills | ADS compact `code-review` (one-pass SAFE\|BLOCKING; no parallel Standards/Spec agents) | 3 |
 | `ads`, `sync-project` | Retain temporarily as utilities | 4 |
 | `task-run`, `work-to-pr-v2` | Retain only if AFK remains useful | 4 |
 | `observe`, `resolve-screen` | Keep only with usage evidence | 4 |
@@ -39,7 +39,7 @@ ADS utilities
 |---|---|
 | Setup | Existing and new repos configure without overwriting custom instructions |
 | Planning | `to-spec` and `to-tickets` publish correctly to the configured tracker |
-| Coding | `implement` uses TDD and code review at agreed seams |
+| Coding | `implement` uses TDD and **compact one-pass** code review (SAFE\|BLOCKING) at agreed seams |
 | Bugs | Diagnosis produces a confirmed cause and regression test |
 | Rollback | Legacy skills remain available until the matching gate passes |
 
@@ -73,6 +73,7 @@ ADS runs `resolve-skill-capability.sh <capability>` and recommends the command. 
 ⏳ Phase 2b — pin installed Matt version and replace remaining setup/planning references
 
 ⏳ Phase 3 — replace implementation, bug, and review flows
+  - **Review (ADS policy):** global compact one-pass — `skills/code-review` + `review-requirement`; inspect diff once; cover requirement fit, bugs, critical risks, critical standards only; skip style/tooling; explicit SAFE\|BLOCKING; persist and reuse for GitHub PR + AFK merge; only SAFE auto-merges (fail-closed). Parallel Standards/Spec reviewer agents are forbidden on ADS-bound projects.
 
 ⏳ Phase 4 — convert retained ADS capabilities to ordinary CLI utilities
 

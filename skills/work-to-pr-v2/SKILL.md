@@ -84,7 +84,7 @@ Before full `issue-spec-review`, check whether duplicate preflight can be skippe
 
 **Always** run full `issue-spec-review` when stamp missing, invalid, or hash mismatch.
 
-TDD, `pr-readiness-check`, `review-requirement`, **AI PR review**, and **merge gates** are **never** skipped.
+TDD, `pr-readiness-check`, compact `review-requirement` (one-pass SAFE|BLOCKING), **AI PR review** (verdict reuse only), and **merge gates** are **never** skipped.
 
 ## `--continue`
 
@@ -215,13 +215,23 @@ gh issue edit <N> --add-label needs-info --remove-label in-progress
 
 Do not open PR. **Stop further processing for this issue** (orchestrator may continue other unblocked issues only if this is needs-info, not a hard failure).
 
-### 5b. Requirement review (before PR)
+### 5b. Compact requirement review (before PR) — one pass
 
-Read `$AI_DEV_OS_HOME/skills/review-requirement/SKILL.md`. Run with issue context from step 4.
+Read `$AI_DEV_OS_HOME/skills/review-requirement/SKILL.md` (same contract as `/code-review`).
 
-If **FAIL** → same subagent fix loop as step 5 (**shared max 2 retries**). Still failing → same `needs-info` path as step 5.
+- **Inspect the diff once.** Do **not** spawn parallel Standards/Spec review agents.
+- Cover: requirement fit, correctness/bugs, critical risks/security, critical documented standards only.
+- Skip style and tooling-enforced checks.
+- Verdict must be explicit **`SAFE`** or **`BLOCKING`**.
 
-On **PASS** → persist report to `work/review-requirement/issue-<N>-latest.md` for step 7.
+If **BLOCKING** → same subagent fix loop as step 5 (**shared max 2 retries**). Still failing → same `needs-info` path as step 5.
+
+On **SAFE** → persist compact report to `work/review-requirement/issue-<N>-latest.md` for step 7 (reuse only — no second analysis):
+
+```bash
+source "$AI_DEV_OS_HOME/scripts/lib/compact-code-review.sh"
+# write report to $(_ccr_report_path "$(pwd)" <N>)
+```
 
 ### 6. Pull request
 
@@ -239,26 +249,31 @@ Capture **PR number** and **PR URL** from `gh pr create` output.
 
 **Do not** mark `done` yet.
 
-### 7. AI PR review (mandatory after PR)
+### 7. AI PR review (mandatory after PR) — reuse persisted verdict
 
 Read `$AI_DEV_OS_HOME/skills/work-to-pr-v2/references/ai-pr-review.md` and execute fully.
 
 Summary:
 
-1. Format pre-PR `review-requirement` report per `references/ai-pr-review.md`.
-2. Post **PENDING** GitHub review (inline comments + review body).
-3. On failure → **retry once**; if still failing → `--skipped` notify path.
-4. Run notify script:
+1. Load `work/review-requirement/issue-<N>-latest.md` — **do not re-analyze the diff**.
+2. Format GitHub body via `_ccr_format_github_body` (SAFE → Safe to merge; BLOCKING → Fix before merge).
+3. Post **PENDING** GitHub review (body only; no second semantic pass).
+4. On failure → **retry once** from the **same** file; if still failing → `--skipped` notify path.
+5. Run notify script:
 
 ```bash
+source "$AI_DEV_OS_HOME/scripts/lib/compact-code-review.sh"
+REPORT="$(_ccr_report_path "$(pwd)" <N>)"
+sig="$(_ccr_ai_review_signal "$REPORT" false)"   # SAFE | BLOCKING | NONE | UNKNOWN
+
 "$AI_DEV_OS_HOME/scripts/ai-pr-review-notify.sh" \
-  --issue <N> --pr-number <PR> --pr-url "<PR URL>" --review-file "<path>"
-# or --skipped after retry exhausted
+  --issue <N> --pr-number <PR> --pr-url "<PR URL>" --review-file "<formatted-body>"
+# or --skipped after retry exhausted → sig=SKIPPED
 ```
 
-**AI review merge gate is fail-closed:** only `SAFE` permits merge. `BLOCKING`, `NONE`, and `SKIPPED` are **unsafe-ai-review** — do not merge; **stop the queue**.
+**AI review merge gate is fail-closed:** only explicit **`SAFE`** permits merge. `BLOCKING`, `NONE`, `SKIPPED`, and `UNKNOWN` are **unsafe-ai-review** — do not merge; **stop the queue**.
 
-If AI review is not `SAFE` (blocking findings, skipped, or missing):
+If AI review is not `SAFE` (blocking findings, skipped, missing, or unknown):
 
 - **Do not merge**
 - Comment on issue; leave `in-progress`
@@ -279,7 +294,7 @@ Collect:
 |--------|--------|
 | `mergeable` | `gh pr view <PR> --json mergeable` → `MERGEABLE` / `CONFLICTING` |
 | `checks` | required status checks → `SUCCESS` / `FAILURE` / `PENDING` / `NONE` if none required |
-| `ai_review` | **`SAFE` only** permits merge; `BLOCKING` / `SKIPPED` / `NONE` → `unsafe-ai-review` |
+| `ai_review` | **`SAFE` only** permits merge; `BLOCKING` / `SKIPPED` / `NONE` / `UNKNOWN` → `unsafe-ai-review` (from persisted compact verdict) |
 | `base` | must be `dev` |
 | `head` | issue branch (never `dev`/`main`) |
 
@@ -291,7 +306,7 @@ action="$(_task_run_queue_action "$safety")"
 | Result | Action |
 |--------|--------|
 | `safe` | `gh pr merge <PR> --squash --delete-branch` |
-| `unsafe-ai-review` | Comment reason; **stop queue** — NONE/SKIPPED/BLOCKING never merge |
+| `unsafe-ai-review` | Comment reason; **stop queue** — NONE/SKIPPED/UNKNOWN/BLOCKING never merge |
 | `unsafe-*` | Comment reason on issue; **stop queue** — do not merge |
 | forbidden `dev`→`main` | Never; treat as `unsafe-base` |
 
@@ -376,8 +391,8 @@ Work complete.
 | Semantic preflight | `issue-spec-review` |
 | Context pack | `issue-context-pack.sh` |
 | Implement | `tdd` |
-| Pre-PR | `pr-readiness-check` → `review-requirement` |
-| Post-PR | `review` (bundled) + `references/ai-pr-review.md` |
+| Pre-PR | `pr-readiness-check` → compact `review-requirement` (SAFE\|BLOCKING) |
+| Post-PR | `references/ai-pr-review.md` + `_ccr_*` verdict reuse (no second diff pass) |
 | Merge gates | `scripts/lib/task-run-merge.sh` |
 | Dev refresh | `_task_run_refresh_dev` |
 | Plan gaps | `plan-to-issue-v2` |

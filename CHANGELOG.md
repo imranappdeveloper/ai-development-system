@@ -28,10 +28,17 @@ Platform frozen. No further architectural changes to v1.0 substrate.
 
 ## [Unreleased]
 
+### Added
+
+- **Global compact code-review** — one pass over the diff (requirement fit, bugs, critical risks, critical standards only); explicit **SAFE**\|**BLOCKING**; no parallel Standards/Spec agents; low-token report
+- **`skills/code-review`** — direct `/code-review` guidance (ADS SSOT for bound projects)
+- **`scripts/lib/compact-code-review.sh`** — public seams: parse/reuse verdict, report contract, GitHub body format, merge-permitted
+- **`scripts/test-compact-code-review.sh`** — one-pass, verdict reuse, no parallel review, concise contract, fail-closed merge
+
 ### Changed
 
 - **Local-only sequential AFK** — batch execution runs via `task-run-local.sh` (tmux) on the machine that starts the queue; tasks process **one at a time** (no parallel worktrees)
-- **Safe squash auto-merge** — after PR to `dev`, agent merges only when conflict-free, required CI/checks pass, and AI review is **SAFE** (fail-closed: `NONE`/`SKIPPED`/`BLOCKING` stop the queue)
+- **Compact review + safe squash auto-merge** — pre-PR `review-requirement` persists SAFE\|BLOCKING; AI PR step **reuses** that verdict (no re-analysis); merge only when conflict-free, required CI/checks pass, and AI review is **SAFE** (fail-closed: `NONE`/`SKIPPED`/`UNKNOWN`/`BLOCKING` stop the queue)
 - **Done after merge** — label `done` only after squash-merge into `dev`; dependents unblock only then; refresh local `dev` from `origin/dev` before the next task
 - **Deprecated server alias** — `task-run-server.sh` remains as a compatibility wrapper that warns and forwards to `task-run-local.sh`
 - **Never merge `dev` → `main`** — release to main stays manual

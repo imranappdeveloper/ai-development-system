@@ -9,6 +9,8 @@ gates: [H-VERIFY]
 
 # Review — {{artifact_or_pr_title}}
 
+> **ADS compact path (preferred for code PRs):** use `skills/code-review` / `review-requirement` one-pass report with `## Verdict` **SAFE**|**BLOCKING** (~60 lines). This full TP-review template remains for formal H-VERIFY records.
+
 ## Document Metadata
 
 | Field | Value |

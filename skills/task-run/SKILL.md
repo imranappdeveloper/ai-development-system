@@ -92,7 +92,8 @@ Working directory: <repo root>
 Pass --lean if epic children have AFK preflight stamps.
 Sequential only — do not use worktrees for parallelism.
 After PR: wait for required checks, verify conflict-free, AI review SAFE only
-(fail-closed: NONE/SKIPPED/BLOCKING stop), squash-merge into dev, mark done only
+(fail-closed: NONE/SKIPPED/UNKNOWN/BLOCKING stop; reuse persisted compact verdict),
+squash-merge into dev, mark done only
 after merge, refresh local dev from origin/dev.
 On unsafe merge or failure: stop (do not process further issues in this subagent).
 Do not process other issues. Do not ask questions. Never merge dev → main.

@@ -44,7 +44,7 @@ Use the direct lane when all are true:
 - No useful parallel execution
 - One result can be verified and handed back in this chat
 
-Show the agreed change and ask for **Start coding**. After authorization, resolve the `implement` capability and show **Next: run `/implement`**. Matt's implementation flow owns TDD and code review. Do not publish tickets merely to satisfy process.
+Show the agreed change and ask for **Start coding**. After authorization, resolve the `implement` capability and show **Next: run `/implement`**. Implementation uses TDD and **compact one-pass** code review (`/code-review` — SAFE\|BLOCKING; no parallel Standards/Spec agents). Do not publish tickets merely to satisfy process.
 
 The lean direct sequence is:
 
@@ -78,7 +78,7 @@ task manager → one issue at a time → PR to dev → gates → squash-merge �
 
 **During AFK:** no questions. Agents read lock doc + issue slice; spot-check named files only. Ambiguity → `needs-info` + epic comment. **Stop the queue** on unsafe merge or failure.
 
-**Agent squash-merges** into `dev` after conflict-free + required checks + AI review **SAFE** (fail-closed: missing/skipped/blocking stops the queue); marks `done` only after merge; refreshes local `dev` from `origin/dev`. **Never merges `dev` → `main`.**
+**Agent squash-merges** into `dev` after conflict-free + required checks + AI review **SAFE** from the **persisted compact verdict** (fail-closed: missing/skipped/unknown/blocking stops the queue; no second diff analysis at merge); marks `done` only after merge; refreshes local `dev` from `origin/dev`. **Never merges `dev` → `main`.**
 
 See [AFK-TASK-RUN.md](./AFK-TASK-RUN.md).
 
