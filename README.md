@@ -10,7 +10,7 @@ A vendor-agnostic **AI Development Operating System** — workflows, playbooks, 
 | status | **active** |
 | freeze_date | 2026-06-19 |
 | active_playbooks | 32 |
-| bundled_skills | 27 |
+| bundled_skills | 28 |
 | operational_paths | 4 |
 | workflow_aliases | 14 (compatibility) |
 
