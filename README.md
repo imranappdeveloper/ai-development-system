@@ -1,4 +1,4 @@
-# AI Development OS v1.1
+# AI Development OS v1.2
 
 A vendor-agnostic **AI Development Operating System** — workflows, playbooks, human gates, templates, and standards for structured AI-assisted software delivery.
 
@@ -6,11 +6,11 @@ A vendor-agnostic **AI Development Operating System** — workflows, playbooks, 
 
 | Field | Value |
 |-------|-------|
-| version | **1.1.0** |
+| version | **1.2.0** |
 | status | **active** |
 | freeze_date | 2026-06-19 |
 | active_playbooks | 32 |
-| bundled_skills | 28 |
+| bundled_skills | 29 |
 | operational_paths | 4 |
 | workflow_aliases | 14 (compatibility) |
 
