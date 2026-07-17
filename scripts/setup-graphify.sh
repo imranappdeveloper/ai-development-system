@@ -103,7 +103,7 @@ install_hook() {
   fi
   local status
   status="$(cd "$dir" && graphify hook status 2>/dev/null || true)"
-  if echo "$status" | grep -qi 'installed'; then
+  if echo "$status" | grep -q 'post-commit: installed'; then
     info "graphify hook — already installed"
     return 0
   fi
