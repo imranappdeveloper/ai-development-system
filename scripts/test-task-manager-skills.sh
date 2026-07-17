@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# test-task-manager-skills.sh — deterministic contract for add-task / plan-task
-# binding preflight, original-request resume, manifest registration, installer discovery.
+# test-task-manager-skills.sh — deterministic contract for add-task / plan-task / plan-work
+# binding preflight, original-request resume, manifest registration, installer discovery,
+# plan-work scope shapes, preview/create gates, dependencies, and secret policy.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -8,6 +9,7 @@ MANIFEST="$ROOT/skills/MANIFEST.yaml"
 INSTALL_CLI="$ROOT/scripts/install-cli.sh"
 ADD_SKILL="$ROOT/skills/add-task/SKILL.md"
 PLAN_SKILL="$ROOT/skills/plan-task/SKILL.md"
+PLAN_WORK_SKILL="$ROOT/skills/plan-work/SKILL.md"
 fail=0
 
 ok() { echo "  OK: $1"; }
@@ -75,24 +77,28 @@ assert_file "$MANIFEST"
 assert_file "$INSTALL_CLI"
 assert_file "$ADD_SKILL"
 assert_file "$PLAN_SKILL"
+assert_file "$PLAN_WORK_SKILL"
 
 # --- manifest registration ---
 req="$(manifest_required_list)"
 ret="$(manifest_retained_list)"
 printf '%s\n' "$req" | grep -qx 'add-task' && ok "MANIFEST required: add-task" || bad "MANIFEST required missing add-task"
 printf '%s\n' "$req" | grep -qx 'plan-task' && ok "MANIFEST required: plan-task" || bad "MANIFEST required missing plan-task"
+printf '%s\n' "$req" | grep -qx 'plan-work' && ok "MANIFEST required: plan-work" || bad "MANIFEST required missing plan-work"
 printf '%s\n' "$ret" | grep -qx 'add-task' && ok "MANIFEST retained: add-task" || bad "MANIFEST retained missing add-task"
 printf '%s\n' "$ret" | grep -qx 'plan-task' && ok "MANIFEST retained: plan-task" || bad "MANIFEST retained missing plan-task"
+printf '%s\n' "$ret" | grep -qx 'plan-work' && ok "MANIFEST retained: plan-work" || bad "MANIFEST retained missing plan-work"
 
-# Installer discoverability: required list extraction includes both skills
+# Installer discoverability: required list extraction includes all three skills
 inst="$(installer_required_list)"
 printf '%s\n' "$inst" | grep -qx 'add-task' && ok "installer-required list includes add-task" || bad "installer-required list missing add-task"
 printf '%s\n' "$inst" | grep -qx 'plan-task' && ok "installer-required list includes plan-task" || bad "installer-required list missing plan-task"
+printf '%s\n' "$inst" | grep -qx 'plan-work' && ok "installer-required list includes plan-work" || bad "installer-required list missing plan-work"
 grep -qF 'MANIFEST.yaml' "$INSTALL_CLI" && ok "install-cli.sh reads MANIFEST.yaml" || bad "install-cli.sh does not reference MANIFEST"
 grep -qE '_link_skill_dir|ln -sfn' "$INSTALL_CLI" && ok "install-cli.sh links skill dirs" || bad "install-cli.sh missing skill linking"
 
-# --- shared binding contract (both skills) ---
-for skill_file in "$ADD_SKILL" "$PLAN_SKILL"; do
+# --- shared binding contract (all task-manager skills) ---
+for skill_file in "$ADD_SKILL" "$PLAN_SKILL" "$PLAN_WORK_SKILL"; do
   name="$(basename "$(dirname "$skill_file")")"
 
   assert_grep "$skill_file" 'DEFAULT_CLIENT' "$name: mentions DEFAULT_CLIENT"
@@ -123,8 +129,8 @@ for skill_file in "$ADD_SKILL" "$PLAN_SKILL"; do
 
   # Never probe with throwaway Task
   assert_grep_any "$skill_file" "$name: forbids Task as hierarchy probe" \
-    'Never create a (throwaway |dummy )?task|never create a Task as|No throwaway tasks|not create a throwaway' \
-    'throwaway|probe|dummy task'
+    'Never create a (throwaway |dummy )?task|never create a Task as|No throwaway tasks|not create a throwaway|never use dummy Tasks' \
+    'throwaway|probe|dummy task|dummy Tasks'
 
   # Secrets never exposed
   assert_grep "$skill_file" 'Supabase|API keys|Authorization' "$name: secrets policy present"
@@ -132,7 +138,7 @@ for skill_file in "$ADD_SKILL" "$PLAN_SKILL"; do
     "$name: no embedded credential-like tokens"
 
   # Status vs estimate independence
-  assert_grep "$skill_file" 'Estimate.*status|status.*Estimate|Independent of workflow status|does not set status|never implies workflow status' \
+  assert_grep "$skill_file" 'Estimate.*status|status.*Estimate|Independent of workflow status|does not set status|never implies workflow status|estimate never implies' \
     "$name: estimate independent of workflow status"
 done
 
@@ -158,13 +164,137 @@ assert_grep "$PLAN_SKILL" 'binding|setup-repo-binding' "plan-task: binding befor
 assert_grep "$PLAN_SKILL" 'before.*(preview|creat)|validat.*binding|binding.*before' \
   "plan-task: validates binding before create/preview"
 
+# --- plan-work: registration / discoverability triggers ---
+assert_grep "$PLAN_WORK_SKILL" '^name: plan-work' "plan-work: frontmatter name"
+assert_grep "$PLAN_WORK_SKILL" 'plan work|plan-work|large planning|Project planning|Epic' \
+  "plan-work: discoverability triggers present"
+assert_grep "$PLAN_WORK_SKILL" 'orchestration|above `?plan-task`?|above plan-task|above `?add-task`?' \
+  "plan-work: positioned above plan-task/add-task"
+
+# --- plan-work: binding preflight (issue #3 contract) ---
+assert_grep "$PLAN_WORK_SKILL" 'setup-repo-binding --check' "plan-work: binding check command"
+assert_grep "$PLAN_WORK_SKILL" 'before.*(preview|creat|infer|gather)|binding.*first|Step 0' \
+  "plan-work: binding before planning/writes"
+assert_grep "$PLAN_WORK_SKILL" 'non-interactive|noninteractive' "plan-work: non-interactive fail-closed path"
+assert_grep "$PLAN_WORK_SKILL" 'resume|resum' "plan-work: interactive resume"
+assert_grep "$PLAN_WORK_SKILL" 'original (user )?request|parsed goal|original goal' \
+  "plan-work: preserves original request"
+
+# --- plan-work: four scope shapes ---
+assert_grep "$PLAN_WORK_SKILL" 'Standalone Task|standalone Task' "plan-work: scope shape standalone Task"
+assert_grep "$PLAN_WORK_SKILL" 'Feature/?Epic|feature/Epic|Feature.*Epic' "plan-work: scope shape feature/Epic"
+assert_grep "$PLAN_WORK_SKILL" 'Existing Epic|existing Epic|Epic expansion' "plan-work: scope shape existing Epic expansion"
+assert_grep "$PLAN_WORK_SKILL" 'Project-scale|Project scale|new Project' "plan-work: scope shape Project-scale"
+
+# --- plan-work: feature → Epic mapping; no new entities ---
+assert_grep "$PLAN_WORK_SKILL" 'feature maps to (an )?Epic|Features map to Epics|map.*feature.*Epic' \
+  "plan-work: features map to Epics"
+assert_grep_any "$PLAN_WORK_SKILL" "plan-work: forbids Feature/Subtask/native Dependency entities" \
+  'no Feature|Do not introduce Feature|not introduce Feature' \
+  'no Subtask|not introduce Subtask|Do not introduce.*Subtask' \
+  'no native Dependency|not introduce.*Dependency|Do not introduce.*Dependency'
+
+# --- plan-work: mandatory preview / no-write-before-confirmation ---
+assert_grep "$PLAN_WORK_SKILL" 'mandatory preview|Always preview|Never skip the preview|preview before' \
+  "plan-work: mandatory preview"
+assert_grep "$PLAN_WORK_SKILL" 'before any (remote )?writes|before.*creat|no.*writes? before|creates nothing until' \
+  "plan-work: no writes before confirmation"
+assert_grep "$PLAN_WORK_SKILL" 'yes|confirm' "plan-work: confirmation gate"
+assert_grep "$PLAN_WORK_SKILL" 'reject|change|tell me what to change|creates nothing' \
+  "plan-work: rejection/change creates nothing"
+
+# --- plan-work: preview content ---
+assert_grep "$PLAN_WORK_SKILL" 'inferred scope|Inferred scope|Scope:' "plan-work: preview shows inferred scope"
+assert_grep "$PLAN_WORK_SKILL" 'Client' "plan-work: preview shows Client"
+assert_grep "$PLAN_WORK_SKILL" 'Project' "plan-work: preview shows Project"
+assert_grep "$PLAN_WORK_SKILL" 'Epic' "plan-work: preview shows Epic hierarchy"
+assert_grep "$PLAN_WORK_SKILL" 'Priority|priority' "plan-work: preview shows priorities"
+assert_grep "$PLAN_WORK_SKILL" 'Estimate|estimate' "plan-work: preview shows estimates"
+assert_grep "$PLAN_WORK_SKILL" 'Status|status' "plan-work: preview shows statuses"
+assert_grep "$PLAN_WORK_SKILL" 'Total (Estimate|effort)|total (estimate|effort)' \
+  "plan-work: preview shows total effort"
+assert_grep "$PLAN_WORK_SKILL" 'Dependenc' "plan-work: preview shows dependencies"
+
+# --- plan-work: Task size/format/field rules (reuse plan-task) ---
+assert_grep "$PLAN_WORK_SKILL" '15.?60' "plan-work: 15–60 minute tasks"
+assert_grep "$PLAN_WORK_SKILL" '\*\*Prompt:\*\*' "plan-work: structured Prompt block"
+assert_grep "$PLAN_WORK_SKILL" '- \[ \]' "plan-work: checklist format"
+assert_grep "$PLAN_WORK_SKILL" '3.?7' "plan-work: 3–7 checklist items"
+assert_grep "$PLAN_WORK_SKILL" 'To Do' "plan-work: default status To Do"
+assert_grep "$PLAN_WORK_SKILL" 'estimate never implies|does not set status.*Plan|never implies workflow status' \
+  "plan-work: estimate never implies Plan status"
+assert_grep "$PLAN_WORK_SKILL" 'only if explicitly|only when.*(explicit|set|assign)|do not auto-apply|not propagate' \
+  "plan-work: schedules only when explicitly assigned"
+assert_grep "$PLAN_WORK_SKILL" 'action|Action verb|action-oriented' "plan-work: action-oriented titles"
+assert_grep "$PLAN_WORK_SKILL" 'add-task' "plan-work: creates via add-task"
+
+# --- plan-work: dependencies / cycles / topological order ---
+assert_grep "$PLAN_WORK_SKILL" '\*\*Dependencies:\*\*' "plan-work: Dependencies section in descriptions"
+assert_grep "$PLAN_WORK_SKILL" 'None|blocker titles|blocker' "plan-work: preview dependency None or titles"
+assert_grep "$PLAN_WORK_SKILL" 'topological|dependency order|Create in.*order' \
+  "plan-work: create in topological/dependency order"
+assert_grep "$PLAN_WORK_SKILL" 'cycle|reject.*cycle|cycles' "plan-work: reject cycles before writes"
+assert_grep "$PLAN_WORK_SKILL" 'stable (IDs?|identifiers)|created IDs' \
+  "plan-work: use stable IDs after blockers created"
+
+# --- plan-work: Epic-before-Task creation ---
+assert_grep "$PLAN_WORK_SKILL" 'add-epic' "plan-work: uses add-epic"
+assert_grep "$PLAN_WORK_SKILL" 'add-epic.*--create|--create' "plan-work: add-epic --create"
+assert_grep "$PLAN_WORK_SKILL" 'Epic.*before|before Tasks|resolve/create.*Epic|create missing Epic' \
+  "plan-work: Epic before Task creation"
+assert_grep_any "$PLAN_WORK_SKILL" "plan-work: never dummy Tasks as probes" \
+  'never use dummy Tasks|Never create a (throwaway |dummy )?task|no throwaway|not.*probe'
+
+# --- plan-work: Project-scale first-Epic-only ---
+assert_grep "$PLAN_WORK_SKILL" 'first actionable Epic|first Epic' \
+  "plan-work: Project-scale details first actionable Epic only"
+assert_grep "$PLAN_WORK_SKILL" 'placeholder|Do not create placeholder|no placeholder' \
+  "plan-work: no placeholder Tasks for later Epics"
+assert_grep "$PLAN_WORK_SKILL" 'ordered Epic|Epic roadmap|roadmap' \
+  "plan-work: ordered Epic roadmap in Project-scale preview"
+
+# --- plan-work: scope inference (prefer infer; at most one question) ---
+assert_grep "$PLAN_WORK_SKILL" 'infer' "plan-work: infers scope"
+assert_grep "$PLAN_WORK_SKILL" 'one question|at most one|one clarifying' \
+  "plan-work: at most one clarifying question when ambiguous"
+assert_grep "$PLAN_WORK_SKILL" 'standalone Task|delegate.*add-task' \
+  "plan-work: standalone delegates to add-task contract"
+
+# --- plan-work: bounded context gathering ---
+assert_grep "$PLAN_WORK_SKILL" 'CONTEXT\.md' "plan-work: reads CONTEXT.md"
+assert_grep "$PLAN_WORK_SKILL" 'README' "plan-work: reads README"
+assert_grep "$PLAN_WORK_SKILL" 'git (log|diff|history)' "plan-work: recent git history/diff"
+assert_grep "$PLAN_WORK_SKILL" 'directly relevant|\.ai-task-manager|bounded' \
+  "plan-work: bounded context only"
+
+# --- plan-work: confirmation / cancellation / change ---
+assert_grep "$PLAN_WORK_SKILL" 'Creates nothing|create nothing|creates nothing' \
+  "plan-work: cancellation/change creates nothing"
+assert_grep "$PLAN_WORK_SKILL" 'regenerat|return.*preview|preview again|updated preview' \
+  "plan-work: change regenerates preview"
+
+# --- plan-work: create reporting + partial failure ---
+assert_grep "$PLAN_WORK_SKILL" 'ID|created|resolved' "plan-work: reports created/resolved IDs"
+assert_grep "$PLAN_WORK_SKILL" 'total (estimate|effort)|Total (Estimate|effort)' \
+  "plan-work: reports total estimate"
+assert_grep "$PLAN_WORK_SKILL" 'next Epic|awaiting|expand' \
+  "plan-work: reports next Epic awaiting expansion when applicable"
+assert_grep "$PLAN_WORK_SKILL" 'partial|succeed|stop' \
+  "plan-work: partial write failure reports success and stops"
+
+# --- plan-work: issue #4 non-goals (must not claim ownership of durable roadmap) ---
+assert_grep "$PLAN_WORK_SKILL" 'issue #4|#4' "plan-work: defers roadmap persistence to issue #4"
+assert_grep_any "$PLAN_WORK_SKILL" "plan-work: durable roadmap not owned by this MVP" \
+  'do not (write|persist|implement).*roadmap|not (write|persist|implement).*roadmap' \
+  'out of scope|deferred|issue #4 owns|owned by issue #4|later Epic expansion'
+
 # --- binding resume behavioral contract (skill text as executable spec) ---
-# These phrases are the agent-facing contract; agents implement them.
 assert_grep "$ADD_SKILL" 'preserve|preserves|preserving' "add-task: preserve request language"
 assert_grep "$PLAN_SKILL" 'preserve|preserves|preserving' "plan-task: preserve request language"
+assert_grep "$PLAN_WORK_SKILL" 'preserve|preserves|preserving' "plan-work: preserve request language"
 
 # Interactive success path: run setup, then continue original flow without re-asking goal
-for skill_file in "$ADD_SKILL" "$PLAN_SKILL"; do
+for skill_file in "$ADD_SKILL" "$PLAN_SKILL" "$PLAN_WORK_SKILL"; do
   name="$(basename "$(dirname "$skill_file")")"
   # Must not invent hierarchy when binding missing non-interactively
   assert_grep_any "$skill_file" "$name: non-interactive never infers hierarchy" \
@@ -173,7 +303,7 @@ for skill_file in "$ADD_SKILL" "$PLAN_SKILL"; do
 done
 
 # Hierarchy ancestry fail-closed
-for skill_file in "$ADD_SKILL" "$PLAN_SKILL"; do
+for skill_file in "$ADD_SKILL" "$PLAN_SKILL" "$PLAN_WORK_SKILL"; do
   name="$(basename "$(dirname "$skill_file")")"
   assert_grep "$skill_file" 'ambiguous|fail safely|fail closed|fail-closed|Never invent hierarchy' \
     "$name: hierarchy ambiguity fails closed"
@@ -182,6 +312,7 @@ done
 # --- frontmatter ---
 assert_grep "$ADD_SKILL" '^name: add-task' "add-task: frontmatter name"
 assert_grep "$PLAN_SKILL" '^name: plan-task' "plan-task: frontmatter name"
+assert_grep "$PLAN_WORK_SKILL" '^name: plan-work' "plan-work: frontmatter name (repeat)"
 
 [[ "$fail" -eq 0 ]] || { echo "=== FAILED ($fail) ==="; exit 1; }
 echo "=== ALL OK ==="
