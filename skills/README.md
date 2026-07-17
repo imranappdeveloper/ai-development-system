@@ -8,7 +8,7 @@
 
 Agents **always** load from `$AI_DEV_OS_HOME/skills/` — never `~/.agent-skills/shared/`.
 
-## Required skills (25)
+## Required skills (27)
 
 | Group | Skills |
 |-------|--------|
@@ -18,5 +18,6 @@ Agents **always** load from `$AI_DEV_OS_HOME/skills/` — never `~/.agent-skills
 | AFK execute | `task-run` → `work-to-pr-v2`, `issue-spec-review`, `pr-readiness-check`, `review-requirement`, `tdd` |
 | Bug | `triage`, `diagnose` |
 | Feedback + navigation | `feedback`, `usage-report`, `observe`, `resolve-screen` |
+| Task Manager intake | `add-task`, `plan-task` (require repository Client → Project binding) |
 
 Verify: `check-cli`
