@@ -12,7 +12,7 @@
 | spec_sha | `c969fe5de054aaac` |
 | release_bundle | `release/v1.1/` |
 | prior_release | `release/v1.0/` (playbook substrate — immutable) |
-| live_bundled_skills | 25 (derived from `skills/MANIFEST.yaml`) |
+| live_bundled_skills | 28 (derived from `skills/MANIFEST.yaml`) |
 
 ---
 

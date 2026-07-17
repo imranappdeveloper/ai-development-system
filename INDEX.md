@@ -13,7 +13,7 @@ Machine- and human-readable registry for workflows, templates, playbooks, and ch
 | engineering_standards | 14 active |
 | foundation | frozen |
 | active_playbooks | 32 |
-| bundled_skills | 25 |
+| bundled_skills | 28 |
 | operational_paths | 4 |
 | workflow_aliases | 14 (compatibility) |
 | release_bundle | `release/v1.1/` |

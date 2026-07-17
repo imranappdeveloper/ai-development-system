@@ -72,7 +72,7 @@ for s in install-cli.sh check-cli.sh check-integration.sh ads-preflight.sh new-p
   issue-spec-check.sh issue-context-pack.sh afk-state-sync.sh grill-intake.py \
   test-task-run-session.sh test-task-run-local.sh test-usage-snapshot.sh test-check-integration.sh \
   test-issue-spec-check.sh test-issue-context-pack.sh test-afk-state-sync.sh test-grill-intake.sh \
-  test-ads-preflight.sh usage-feedback.sh observe.sh observe-event.sh test-observe.sh ai-paths.sh; do
+  test-ads-preflight.sh test-task-manager-skills.sh usage-feedback.sh observe.sh observe-event.sh test-observe.sh ai-paths.sh; do
   [[ -x "$ROOT/scripts/$s" ]] || die "not executable: scripts/$s"
 done
 ok "CLI scripts executable"
@@ -121,7 +121,7 @@ else
   die "test-check-integration.sh failed"
 fi
 
-for t in test-issue-spec-check.sh test-issue-context-pack.sh test-afk-state-sync.sh test-grill-intake.sh test-ads-preflight.sh test-codebase-survey.sh; do
+for t in test-issue-spec-check.sh test-issue-context-pack.sh test-afk-state-sync.sh test-grill-intake.sh test-ads-preflight.sh test-codebase-survey.sh test-task-manager-skills.sh; do
   if "$ROOT/scripts/$t" >/dev/null 2>&1; then
     ok "$t"
   else

@@ -62,6 +62,9 @@ retained_ads_utilities:
   - work-to-pr-v2
   - observe
   - resolve-screen
+  - add-task
+  - plan-task
+  - plan-work
 
 # Compatibility list during migration. Entries are retired only after their
 # Matt replacement or retained CLI utility passes end-to-end tests.
@@ -97,3 +100,7 @@ required:
   - usage-report
   - observe
   - resolve-screen
+  # AI Task Manager intake/orchestration (Client→Project binding preflight)
+  - add-task
+  - plan-task
+  - plan-work
