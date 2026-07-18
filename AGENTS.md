@@ -253,6 +253,7 @@ Be honest. Never claim `✅ Used` without loading OS docs/skills and writing req
 | **Start AFK** | Execute a multi-task batch through `/task-run` (local tmux) |
 | `Done.` | Close out current work |
 | `Bug Fix: …` | Start bug path |
+| `sbi` | Start background implementation (runs `./scripts/bg-implement.sh`) |
 
 Internal gates (H-INTAKE, H-FRAME, H-PLAN, H-DECOMPOSE, H-IMPLEMENT) — record silently; never show user unless asked.
 <!-- /ADS-BLOCK:user-approvals -->

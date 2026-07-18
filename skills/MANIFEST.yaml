@@ -59,6 +59,7 @@ retained_ads_utilities:
   - sync-project
   - setup-task-run
   - task-run
+  - bg-implement
   - work-to-pr-v2
   - observe
   - resolve-screen
@@ -86,6 +87,7 @@ required:
   - to-prd
   # AFK execution
   - task-run
+  - bg-implement
   - work-to-pr-v2
   - issue-spec-review
   - pr-readiness-check

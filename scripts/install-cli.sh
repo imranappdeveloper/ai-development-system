@@ -23,6 +23,7 @@ chmod +x "$SCRIPT" "$ROOT/scripts/ai-paths.sh" "$ROOT/scripts/resolve-os-paths.s
   "$ROOT/scripts/task-run-local.sh" \
   "$ROOT/scripts/task-run-server.sh" \
   "$ROOT/scripts/task-run-poll.sh" \
+  "$ROOT/scripts/bg-implement.sh" \
   "$ROOT/scripts/setup-task-run.sh" \
   "$ROOT/scripts/lib/task-run-agent.sh" \
   "$ROOT/scripts/lib/task-run-session.sh" \
@@ -82,6 +83,7 @@ ln -sf "$ROOT/scripts/check-integration.sh" "$BIN_DIR/check-integration"
 ln -sf "$ROOT/scripts/ads-preflight.sh" "$BIN_DIR/ads-preflight"
 ln -sf "$ROOT/scripts/task-run.sh" "$BIN_DIR/task-run"
 ln -sf "$ROOT/scripts/task-run-local.sh" "$BIN_DIR/task-run-local"
+ln -sf "$ROOT/scripts/bg-implement.sh" "$BIN_DIR/bg-implement"
 # Deprecated compat alias — prefer task-run-local
 ln -sf "$ROOT/scripts/task-run-server.sh" "$BIN_DIR/task-run-server"
 ln -sf "$ROOT/scripts/task-run-poll.sh" "$BIN_DIR/task-run-poll"
@@ -96,6 +98,7 @@ info "Linked: $BIN_DIR/ads-preflight"
 info "Linked: $BIN_DIR/ai-bind"
 info "Linked: $BIN_DIR/task-run"
 info "Linked: $BIN_DIR/task-run-local"
+info "Linked: $BIN_DIR/bg-implement"
 info "Linked: $BIN_DIR/task-run-server (deprecated → local)"
 info "Linked: $BIN_DIR/task-run-poll"
 info "Linked: $BIN_DIR/sync-project"

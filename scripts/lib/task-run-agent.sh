@@ -44,7 +44,13 @@ _task_run_resolve_agent() {
   fi
 
   case "$agent" in
-    grok|agy) echo "$agent" ;;
+    grok|agy|gemini)
+      if [[ "$agent" == "gemini" ]]; then
+        echo "agy"
+      else
+        echo "$agent"
+      fi
+      ;;
     *)
       echo "ERROR: unknown agent '$agent' (use grok or agy)" >&2
       return 1
@@ -57,13 +63,13 @@ _task_run_verify_agent() {
   case "$agent" in
     grok)
       command -v grok >/dev/null 2>&1 || {
-        echo "ERROR: grok CLI not found — install Grok Build or use --agent agy" >&2
+        echo "ERROR: grok CLI not found — install Grok Build or use agy" >&2
         return 1
       }
       ;;
     agy)
       command -v agy >/dev/null 2>&1 || {
-        echo "ERROR: agy CLI not found — install Antigravity CLI or use --agent grok" >&2
+        echo "ERROR: agy CLI not found — install Antigravity CLI or use grok" >&2
         return 1
       }
       ;;
@@ -98,14 +104,25 @@ EOF
 _task_run_agent_exec_line() {
   local agent="$1"
   local prompt_file="$2"
+  local model="${3:-${TASK_RUN_MODEL:-}}"
   local print_timeout="${TASK_RUN_PRINT_TIMEOUT:-24h}"
+  
+  local model_flag=""
+  if [[ -n "$model" ]]; then
+    if [[ "$agent" == "grok" ]]; then
+      model_flag=" -m $(printf '%q' "$model")"
+    else
+      model_flag=" --model $(printf '%q' "$model")"
+    fi
+  fi
+
   case "$agent" in
     grok)
-      printf 'exec grok --always-approve "$(cat %q)"' "$prompt_file"
+      printf 'exec grok --always-approve%s "$(cat %q)"' "$model_flag" "$prompt_file"
       ;;
     agy)
-      printf 'exec agy --dangerously-skip-permissions --print --print-timeout %q "$(cat %q)"' \
-        "$print_timeout" "$prompt_file"
+      printf 'exec agy --dangerously-skip-permissions --print --print-timeout %q%s "$(cat %q)"' \
+        "$print_timeout" "$model_flag" "$prompt_file"
       ;;
   esac
 }
