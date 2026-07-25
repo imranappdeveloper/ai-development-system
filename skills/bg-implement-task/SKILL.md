@@ -1,8 +1,8 @@
 ---
 name: bg-implement-task
 description: >
-  Background processor for AI task manager tasks at process step Ready — lists and
-  confirms Ready tasks, implements them sequentially against each task's linked
+  Background processor for AI task manager tasks at process step Ready and type AFK — lists and
+  confirms Ready AFK tasks, implements them sequentially against each task's linked
   project local_repo_path, advances Ready → In Progress → Test, and reports to the
   main chat. Shares mutual-exclusion lock with bg-implement via
   work/task-run/bg-processor.lock.
@@ -11,11 +11,11 @@ description: >
 # Background Implement Task — Ready Tasks in the Background
 
 Processes **AI task manager** tasks (not GitHub issues) that are at process step
-`Ready`, while updating the main chat and letting the human handle decision-making.
+`Ready` and have `task_type = AFK`, while updating the main chat and letting the human handle decision-making.
 
 **Mutual exclusion:** Only one of `/bg-implement` or `/bg-implement-task` may run at a time. Both use the shared lock file below.
 
-**Scope:** Any task at process step `Ready` — do **not** require `task_type = AFK`. Operate on HITL and AFK alike.
+**Scope:** Only tasks at process step `Ready` that have `task_type = AFK`. Do **not** process HITL tasks.
 
 **Task-manager root:** The AI Task Manager project that owns the scripts and lock directory (typically `/Users/<you>/Documents/projects/ai-task-manager` or the bound clone). Resolve it from the session binding / `.ai-task-manager` / user workspace — never hardcode machine paths in committed artifacts.
 
@@ -166,12 +166,12 @@ Use the same credentials as the scripts. Prefer `jq` for safe JSON. **Never log*
 #### List Ready tasks (ordered by `position`)
 
 ```bash
-# Filter server-side on process_step = Ready; order by position ascending.
+# Filter server-side on process_step = Ready and task_type = AFK; order by position ascending.
 # Optional: &project_id=eq.<uuid>
 curl -sS -f \
   -H "apikey: ${SUPABASE_ANON_KEY}" \
   -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
-  "${SUPABASE_URL}/rest/v1/tasks?select=id,title,description,status,process_step,position,priority,task_type,estimate_minutes,due_date,due_time,client_id,project_id,epic_id,is_blocked&process_step=eq.Ready&order=position.asc"
+  "${SUPABASE_URL}/rest/v1/tasks?select=id,title,description,status,process_step,position,priority,task_type,estimate_minutes,due_date,due_time,client_id,project_id,epic_id,is_blocked&process_step=eq.Ready&task_type=eq.AFK&order=position.asc"
 ```
 
 Hybrid (when you only need project-scoped human listing first):
@@ -271,9 +271,9 @@ When the user invokes `/bg-implement-task` (optionally with filters: `--project`
 
 ### Step 2 — List Ready tasks
 
-1. Query Ready tasks via **§0.4 REST** (ordered by `position`), optionally narrowed by project/epic from flags or defaults.
-2. Optionally cross-check with `list-tasks.sh --json` for human project scoping (knowing it is not Ready-filtered).
-3. If queue empty → tell the user `(no Ready tasks)` and **exit without writing a lock**.
+1. Query tasks that are at process step `Ready` and have `task_type = AFK` via **§0.4 REST** (ordered by `position`), optionally narrowed by project/epic from flags or defaults.
+2. Optionally cross-check with `list-tasks.sh --json` for human project scoping (knowing it is not Ready/AFK-filtered).
+3. If queue empty → tell the user `(no Ready AFK tasks)` and **exit without writing a lock**.
 
 ### Step 3 — Verify project binding (`local_repo_path`)
 
@@ -348,7 +348,7 @@ The background runner (subagent or tmux agent) executes the following sequential
 
 ```text
 loop:
-  1. Query AI task manager for tasks at process_step = 'Ready' (ordered by position).
+  1. Query AI task manager for tasks at process_step = 'Ready' and task_type = 'AFK' (ordered by position).
      Apply optional project/epic filters from orchestrator handoff.
   2. Select next task (skip is_blocked=true unless orchestrator overrode).
   3. Load full context: title, description (incl. markdown checklist), attachments,
@@ -391,7 +391,7 @@ loop:
 - Working directory = `local_repo_path`.
 - Use task text as the requirement SSOT for this unit of work (not GitHub issues unless the description links them).
 - Parse checklist from description; implement until checklist intent is met or document residual gaps in the failure/notify message.
-- Do not require changing `task_type` to `AFK`.
+     - The task is already of type `AFK`, so no type transition is needed.
 
 #### Verification & retries
 
@@ -475,7 +475,7 @@ Prefer emitting `bg-implement-task/end` immediately before lock release.
 
 - Not a GitHub issue AFK runner (that is `/bg-implement` / `/task-run`).
 - Does not merge PRs or mark GitHub issues done unless the **task description** itself requires work that includes those steps in the linked repo — default path is implement + verify + process step `Test` only.
-- Does not require `task_type = AFK`.
+- Does not process tasks of type `HITL`.
 - Does not skip process steps (no Ready → Test without In Progress).
 - Does not implement without user confirmation of the Ready queue (orchestrator).
 - Never merge `dev` → `main` in any linked repo.
@@ -486,7 +486,7 @@ Prefer emitting `bg-implement-task/end` immediately before lock release.
 
 | Mode | Responsibility |
 |------|----------------|
-| Orchestrator | List Ready, bind-check `local_repo_path`, confirm, lock, spawn, relay decisions |
+| Orchestrator | List Ready AFK tasks, bind-check `local_repo_path`, confirm, lock, spawn, relay decisions |
 | Executor | Claim In Progress → implement in repo → verify (×2) → Test → next; lock release |
 | Lock | `work/task-run/bg-processor.lock` shared with `/bg-implement` |
 | Status API | REST dual-write today; intended `add-task.sh --id --process-step` later |
