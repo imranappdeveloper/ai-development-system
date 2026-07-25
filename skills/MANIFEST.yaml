@@ -60,6 +60,7 @@ retained_ads_utilities:
   - setup-task-run
   - task-run
   - bg-implement
+  - bg-implement-task
   - work-to-pr-v2
   - observe
   - resolve-screen
@@ -88,6 +89,7 @@ required:
   # AFK execution
   - task-run
   - bg-implement
+  - bg-implement-task
   - work-to-pr-v2
   - issue-spec-review
   - pr-readiness-check
