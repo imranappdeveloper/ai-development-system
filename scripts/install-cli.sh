@@ -9,6 +9,7 @@ MARKER="# AI Development OS — ai-new CLI"
 MANIFEST="$ROOT/skills/MANIFEST.yaml"
 GROK_SKILLS="${HOME}/.grok/skills"
 AGY_SKILLS="${HOME}/.gemini/config/skills"
+CODEX_SKILLS="${HOME}/.codex/skills"
 
 die() { echo "ERROR: $1" >&2; exit 1; }
 info() { echo "  $1"; }
@@ -179,6 +180,12 @@ mkdir -p "$(dirname "$AGY_SKILLS")"
 while IFS= read -r skill; do
   [[ -z "$skill" ]] && continue
   _link_skill_dir "$skill" "$AGY_SKILLS" "~/.gemini/config/skills"
+done < <(awk '/^required:/{p=1;next} /^[a-zA-Z#]/{if(p&&$1!="required:")p=0} p && /^  - /{gsub(/^  - /,""); print}' "$MANIFEST")
+
+mkdir -p "$CODEX_SKILLS"
+while IFS= read -r skill; do
+  [[ -z "$skill" ]] && continue
+  _link_skill_dir "$skill" "$CODEX_SKILLS" "~/.codex/skills"
 done < <(awk '/^required:/{p=1;next} /^[a-zA-Z#]/{if(p&&$1!="required:")p=0} p && /^  - /{gsub(/^  - /,""); print}' "$MANIFEST")
 
 if [[ ":${PATH}:" != *":${BIN_DIR}:"* ]]; then

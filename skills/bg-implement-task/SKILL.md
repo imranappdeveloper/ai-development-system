@@ -223,12 +223,13 @@ curl -sS -f -X PATCH \
   "${SUPABASE_URL}/rest/v1/tasks?id=eq.${TASK_ID}"
 
 # In Progress → Test (after implement + verify success)
+# Always append test points + expected results to description and trigger hot reload
 curl -sS -f -X PATCH \
   -H "apikey: ${SUPABASE_ANON_KEY}" \
   -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
   -H "Content-Type: application/json" \
   -H "Prefer: return=representation" \
-  -d '{"process_step":"Test","status":"Test"}' \
+  -d "{\"process_step\":\"Test\",\"status\":\"Test\",\"description\":\"${UPDATED_DESCRIPTION_WITH_TEST_POINTS}\"}" \
   "${SUPABASE_URL}/rest/v1/tasks?id=eq.${TASK_ID}"
 ```
 
@@ -288,9 +289,9 @@ For each candidate task:
    - Path set but directory does not exist on this machine → **halt that task**: report path missing on disk.
 4. Tasks that fail binding are **excluded** from the confirmed queue (or block the whole run if user asked for a specific id). Never silently skip — always print the reason.
 
-### Step 4 — List and confirm
+### Step 4 — List and proceed
 
-Summarize the executable queue for the user:
+Display the executable queue for the user with task title and task ID:
 
 ```text
 Ready queue (N):
@@ -298,7 +299,8 @@ Ready queue (N):
   2. ...
 ```
 
-Ask the user to confirm (yes / A proceed / edit list). Do **not** acquire lock or spawn until confirmed.
+If tasks are verified in the task manager, display task title and id found and proceed automatically with implementation.
+Do **not** acquire lock or spawn until queue is verified.
 
 ### Step 5 — Acquire shared lock
 
@@ -344,7 +346,7 @@ On **Cancel** (and after **Complete** finishes): **delete** `work/task-run/bg-pr
 
 ## 2. Background Executor Mode (The Background Runner)
 
-The background runner (subagent or tmux agent) executes the following sequential loop. It runs **inside the task-manager context for status APIs** and **`cd`s into each task’s `local_repo_path` for implementation**.
+The background runner (subagent or tmux agent) executes the following sequential loop. It runs **inside the task-manager context for status APIs** and **uses isolated Git Worktrees under `local_repo_path` for implementation**.
 
 ```text
 loop:
@@ -354,25 +356,36 @@ loop:
   3. Load full context: title, description (incl. markdown checklist), attachments,
      project local_repo_path.
   4. Binding gate: if local_repo_path missing or not a directory → report, do not claim,
-     notify orchestrator; continue or halt per policy (default: skip task with loud error,
-     continue queue only if user confirmed partial queue earlier).
+     notify orchestrator; continue or halt per policy.
   5. Claim: update process_step + status to 'In Progress' (REST or intended add-task CLI).
      Emit telemetry bg-implement-task/implement start context after claim.
-  6. cd into project's local_repo_path.
+  6. Worktree setup:
+       - Ensure `dev` branch exists in `local_repo_path`: `git show-ref --verify --quiet refs/heads/dev || git branch dev` (auto-create from default branch if missing).
+       - Create worktree branch from `dev`: `git worktree add work/worktrees/bg-task-<task_id> -b bg-task/<task_id> dev`
+       - Symlink/copy build caches (.dart_tool/, pubspec.lock, node_modules/ if present) into the worktree path.
+       - cd into the worktree directory.
   7. Implement: run /implement (or equivalent engineering implement skill) using:
        - title as objective
        - description + checklist items as requirements
-       - attachment URLs/names as supporting context (fetch text when useful)
+       - attachment URLs/names as supporting context
      Stay scoped; no drive-by refactors outside the task.
-  8. Verification (error-safe gate):
-       - Run compile / type-check for the stack (e.g. dart analyze / flutter test /
-         npm test / cargo check — match the repo).
+  8. Verification (error-safe gate in worktree):
+       - Run compile / type-check / static analysis for the stack (e.g. dart analyze / flutter test / npm test).
        - Prefer targeted tests when the task names them.
-       - On failure: auto-retry fix up to **2** times total retries.
-       - If still failing: pause, write failure details, notify orchestrator; do NOT
-         advance to Test.
-  9. On verify success: update process_step + status to 'Test'.
-     Emit bg-implement-task/test (or step_end for test).
+       - On failure: auto-retry fix up to 2 times total retries.
+       - If still failing: pause, write failure details, notify orchestrator; do NOT advance to Test.
+  9. On verify success (Merge & Cleanup):
+       - cd back to project's main local_repo_path.
+       - Checkout `dev` branch: `git checkout dev`.
+       - If `dev` working tree has uncommitted edits: run `git stash`.
+       - Merge: `git merge bg-task/<task_id>`.
+       - If merge conflicts occur: inspect conflicted files, check & fix merge conflicts automatically using git/editor context, and commit merge. If unresolvable, pause and prompt orchestrator with options.
+       - If stashed earlier: `git stash pop`.
+       - Cleanup: remove worktree (`git worktree remove --force work/worktrees/bg-task-<task_id>`) and delete branch (`git branch -d bg-task/<task_id>`).
+       - Add simple test points with expected result to the task description field.
+       - Trigger hot reload (via `hot_reload` MCP tool or VM service signal if app is running).
+       - Update process_step + status to 'Test' (dual-write).
+       - Emit bg-implement-task/test.
  10. Repeat until queue empty or stop signal.
  11. ALWAYS (success or failure exit): emit bg-implement-task/end, then delete
      work/task-run/bg-processor.lock last.
@@ -386,27 +399,44 @@ loop:
 - Prefer intended CLI when available; else REST PATCH (§0.4).
 - If claim fails (network/RLS/constraint): **surface error**, do not pretend the task is in progress; notify orchestrator.
 
+#### Worktree Isolation & Cache Symlinking
+
+- Ensure `dev` branch exists in `local_repo_path` (`git show-ref --verify --quiet refs/heads/dev || git branch dev` to auto-create from default branch if missing).
+- Create isolated worktree from `dev` branch under `work/worktrees/bg-task-<task_id>` inside `local_repo_path` (`git worktree add work/worktrees/bg-task-<task_id> -b bg-task/<task_id> dev`).
+- Copy or symlink `.dart_tool/` (or stack equivalent) to avoid cache rebuilds and ensure instant static analysis (`dart analyze`).
+- All code modifications, compilation checks, and unit tests execute inside this isolated worktree directory.
+
 #### Implement
 
-- Working directory = `local_repo_path`.
-- Use task text as the requirement SSOT for this unit of work (not GitHub issues unless the description links them).
+- Working directory = worktree path (`work/worktrees/bg-task-<task_id>`).
+- Use task text as the requirement SSOT for this unit of work.
 - Parse checklist from description; implement until checklist intent is met or document residual gaps in the failure/notify message.
-     - The task is already of type `AFK`, so no type transition is needed.
 
 #### Verification & retries
 
 | Attempt | Action |
 |---------|--------|
-| 0 | Run compile/type-check (+ relevant tests) |
+| 0 | Run compile/type-check (+ relevant tests) inside worktree |
 | Fail | Fix → re-run (retry 1) |
 | Fail | Fix → re-run (retry 2) |
 | Still fail | Pause queue; notify orchestrator with logs/commands/errors; leave step at `In Progress` |
 
 Never mark `Test` after failed verification.
 
+#### Merge & Worktree Cleanup
+
+- Switch back to `local_repo_path` and checkout `dev` branch (`git checkout dev`).
+- Stash `dev` uncommitted changes if dirty (`git stash`).
+- Execute `git merge bg-task/<task_id>`.
+- **Merge conflict resolution:** On conflict, read conflict markers, auto-resolve differences using code context, run `git add .` and `git commit`, then verify.
+- Pop stash if used (`git stash pop`).
+- Clean up worktree: `git worktree remove --force work/worktrees/bg-task-<task_id>` and delete branch `git branch -D bg-task/<task_id>`.
+
 #### Advance to Test
 
 - Dual-write `process_step` + `status` = `Test`.
+- **Mandatory test points:** Always append simple test points with expected results to the task `description` field when advancing to `Test`.
+- **Mandatory hot reload:** Always execute hot reload (via `hot_reload` MCP tool or VM service signal) to show changes live if the application is running.
 - Log success with task id + title.
 - Do **not** auto-advance past Test (Log / Feedback / Complete are human or other workflows).
 

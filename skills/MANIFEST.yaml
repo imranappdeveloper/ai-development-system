@@ -65,6 +65,7 @@ retained_ads_utilities:
   - observe
   - resolve-screen
   - add-task
+  - add-task-from-chat
   - plan-task
   - plan-work
 
@@ -106,5 +107,6 @@ required:
   - resolve-screen
   # AI Task Manager intake/orchestration (Client→Project binding preflight)
   - add-task
+  - add-task-from-chat
   - plan-task
   - plan-work
