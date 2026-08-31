@@ -4,7 +4,7 @@
 # Idempotent. Called by ai-new; agent confirms agent + poll in /setup-ads Phase 1.6.
 #
 # Usage:
-#   setup-task-run.sh [project_dir] [--agent grok|agy] [--poll] [--no-poll]
+#   setup-task-run.sh [project_dir] [--agent agy|gemini] [--poll] [--no-poll]
 #
 set -euo pipefail
 
@@ -26,7 +26,7 @@ usage() {
 AI Development OS — task-run local setup
 
 Usage:
-  $(basename "$0") [project_dir] [--agent grok|agy] [--poll] [--no-poll]
+  $(basename "$0") [project_dir] [--agent agy|gemini] [--poll] [--no-poll]
 
 Writes:
   work/task-run/           handoff, logs, poll log
@@ -47,7 +47,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     -h|--help) usage; exit 0 ;;
     --agent)
-      [[ $# -ge 2 ]] || die "--agent requires grok or agy"
+      [[ $# -ge 2 ]] || die "--agent requires agy or gemini"
       AGENT_FLAG="$2"
       shift 2
       ;;
@@ -119,7 +119,7 @@ merge_task_run_yaml() {
   else
     {
       echo ""
-      echo "# Local AFK task manager — grok or agy (tmux, sequential)"
+      echo "# Local AFK task manager — agy (tmux, sequential)"
       echo "task_run:"
       echo "  agent: $agent"
       [[ -n "$poll" ]] && echo "  auto_poll: $poll"

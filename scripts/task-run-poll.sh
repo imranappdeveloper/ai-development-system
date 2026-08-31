@@ -2,7 +2,7 @@
 # task-run-poll.sh — cron/systemd: start/resume task-run-local when work is queued
 #
 # Usage:
-#   task-run-poll.sh [--agent grok|agy] [--epic N] [--dry-run]
+#   task-run-poll.sh [--agent agy|gemini] [--epic N] [--dry-run]
 #
 set -euo pipefail
 
@@ -26,7 +26,7 @@ usage() {
 Task Run Poll — auto-start/resume local AFK
 
 Usage:
-  $(basename "$0") [--agent grok|agy] [--epic N] [--dry-run]
+  $(basename "$0") [--agent agy|gemini] [--epic N] [--dry-run]
 
 Behaviour:
   - healthy tmux session → skip
@@ -37,7 +37,7 @@ Cron (every 15 min):
   */15 * * * * cd /path/to/project && task-run-poll.sh --agent agy >> work/task-run/poll.log 2>&1
 
 Env:
-  TASK_RUN_AGENT=grok|agy
+  TASK_RUN_AGENT=agy
   TASK_RUN_STALE_MINUTES=45
 EOF
 }
@@ -50,7 +50,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     -h|--help) usage; exit 0 ;;
     --agent)
-      [[ $# -ge 2 ]] || die "--agent requires grok or agy"
+      [[ $# -ge 2 ]] || die "--agent requires agy or gemini"
       AGENT_FLAG="$2"
       shift 2
       ;;

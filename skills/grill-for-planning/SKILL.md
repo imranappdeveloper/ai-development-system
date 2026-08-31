@@ -43,7 +43,7 @@ Read **one** base grill skill before starting — do not modify those files; fol
 | Has `CONTEXT.md`, `docs/adr/`, or meaningful `src/` to explore | `$AI_DEV_OS_HOME/skills/grill-with-docs/SKILL.md` |
 | Greenfield — no repo, no code, no domain docs yet | `$AI_DEV_OS_HOME/skills/grill-me/SKILL.md` |
 
-All agents load the same SSOT path. `install-cli.sh` symlinks `~/.grok/skills/` and `~/.gemini/config/skills/` to slash discovery paths only.
+All agents load the same SSOT path. `install-cli.sh` symlinks `~/.gemini/config/skills/` to slash discovery paths only.
 
 The base skill provides interviewing style. This skill adds the **exit bar** and **requirement lock doc** required before issue creation.
 
@@ -142,7 +142,7 @@ Read `$AI_DEV_OS_HOME/skills/plan-review/SKILL.md` decision policy first.
 3. **Document** — glossary draft for epic; defer `CONTEXT.md` writes (`--lean`)
 4. **Flag** — blocking unknowns only
 
-Do **not** use `AskQuestion` (Grok) or `ask_question` (AntiGravity).
+Do **not** use `ask_question` (AntiGravity / Gemini).
 
 Proceed to `/plan-synthesis --auto --lean` **without** a requirement lock doc or user confirmation.
 
@@ -156,9 +156,8 @@ Proceed to `/plan-synthesis --auto --lean` **without** a requirement lock doc or
 
 ## Platform notes
 
-| Action | Grok | AntiGravity |
-|---|---|---|
-| Read base grill skill | `Read` → `$AI_DEV_OS_HOME/skills/<name>/SKILL.md` | `view_file` + `IsSkillFile: true` |
-| User questions | conversation (interactive only) | conversation (interactive only) |
-
+| Action | Antigravity / Gemini (`agy`) |
+|---|---|
+| Read base grill skill | `view_file` + `IsSkillFile: true` |
+| User questions | conversation (interactive only) |
 SSOT: `$AI_DEV_OS_HOME/skills/grill-for-planning/SKILL.md`

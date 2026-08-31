@@ -107,10 +107,9 @@ Do not run `gh pr create`. Retry implementation or escalate per `/work-to-pr-v2`
 
 ## Platform notes
 
-| Action | Grok | AntiGravity |
-|---|---|---|
-| Read check-work skill | `Read` | `view_file` + `IsSkillFile: true` |
-| Read engineering-standards | `Read` → `docs/agents/engineering-standards.md` | `view_file` |
-| Run tests | shell | shell |
-
+| Action | AntiGravity / Gemini (`agy`) |
+|---|---|
+| Read check-work skill | `view_file` + `IsSkillFile: true` |
+| Read engineering-standards | `view_file` |
+| Run tests | shell |
 SSOT: `$AI_DEV_OS_HOME/skills/pr-readiness-check/SKILL.md`

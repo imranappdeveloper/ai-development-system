@@ -33,10 +33,10 @@ FOUND=""
 SEARCH_ROOTS=()
 [[ -n "${MATT_SKILLS_HOME:-}" ]] && SEARCH_ROOTS+=("$MATT_SKILLS_HOME")
 SEARCH_ROOTS+=(
-  "$HOME/.agents/skills"
-  "$HOME/.codex/skills"
-  "$HOME/.grok/skills"
   "$HOME/.gemini/config/skills"
+  "$HOME/.agents/skills"
+  "$HOME/.grok/skills"
+  "$HOME/.codex/skills"
 )
 
 for skill_root in "${SEARCH_ROOTS[@]}"; do

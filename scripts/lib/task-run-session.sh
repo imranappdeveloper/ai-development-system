@@ -61,10 +61,10 @@ _task_run_pane_has_agent() {
     local comm
     comm="$(ps -p "$pid" -o comm= 2>/dev/null | tr -d ' ' || true)"
     case "$comm" in
-      grok|agy|node|python3) return 0 ;;
+      agy|gemini|grok|node|python3) return 0 ;;
     esac
-    # agy may run as node child
-    if ps -p "$pid" -o args= 2>/dev/null | grep -qE '(grok|agy|--always-approve|--dangerously-skip-permissions)'; then
+    # agy/gemini may run as node child or binary
+    if ps -p "$pid" -o args= 2>/dev/null | grep -qE '(agy|gemini|grok|--dangerously-skip-permissions|--always-approve)'; then
       return 0
     fi
   done

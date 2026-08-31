@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# setup-local-survey.sh — register codebase-survey MCP on Mac (Cursor + agy + Grok); optional on Ubuntu
-#
+# setup-local-survey.sh — register codebase-survey MCP on Mac (Cursor + agy / Antigravity); optional on Ubuntu
 # Usage:
 #   setup-local-survey.sh [project_dir] [--dry-run]
 #   setup-local-survey.sh --status [project_dir]
@@ -30,7 +29,7 @@ while [[ $# -gt 0 ]]; do
     --status) MODE=status; shift ;;
     -h|--help)
       cat <<EOF
-Register optional local Ollama codebase-survey MCP for Cursor + agy + Grok (Mac interactive).
+Register optional local Ollama codebase-survey MCP for Cursor + agy (Mac interactive; Grok legacy optional).
 
 Usage:
   $(basename "$0") [project_dir] [--dry-run]
@@ -96,7 +95,7 @@ if [[ "$state" == "enabled-no-ollama" ]]; then
 fi
 
 if [[ "$state" == "enabled-unreachable" ]]; then
-  echo "WARN: Ollama not reachable at $host — MCP will register; agy/Grok fall back to cloud until ollama serve runs" >&2
+  echo "WARN: Ollama not reachable at $host — MCP will register; agy falls back to cloud until ollama serve runs" >&2
 fi
 
 CURSOR_MCP="${HOME}/.cursor/mcp.json"
@@ -209,4 +208,4 @@ else
   info "grok config.toml not found — paste grok snippet when using Grok"
 fi
 
-info "done — restart Cursor / agy / Grok session to load MCP"
+info "done — restart Cursor / agy session to load MCP"

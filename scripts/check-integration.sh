@@ -295,10 +295,12 @@ else
   _warn "CONTEXT.md missing — created during /setup-ads grill (brownfield may need manual stub)"
 fi
 
-if command -v grok >/dev/null 2>&1 || command -v agy >/dev/null 2>&1; then
-  _ok "AFK agent CLI (grok or agy)"
+if command -v agy >/dev/null 2>&1; then
+  _ok "AFK agent CLI (agy)"
+elif command -v grok >/dev/null 2>&1; then
+  _ok "AFK agent CLI (grok — agy recommended for Gemini)"
 else
-  _warn "neither grok nor agy on PATH — local AFK unavailable on this machine"
+  _warn "neither agy nor grok on PATH — local AFK unavailable on this machine"
 fi
 
 # --- Local survey (optional Mac — never blocking) ---

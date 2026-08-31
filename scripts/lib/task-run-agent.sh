@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# task-run-agent.sh — resolve and launch grok | agy for AFK task manager
+# task-run-agent.sh — resolve and launch agy (Gemini) for AFK task manager
 # Source from task-run-local.sh / task-run-poll.sh (task-run-server.sh is deprecated alias)
 
 _task_run_resolve_agent() {
@@ -34,25 +34,27 @@ _task_run_resolve_agent() {
     agent="$(_task_run_read_agent_from_yaml "$project_dir/ai-dev-os.yaml")"
   fi
   if [[ -z "$agent" ]]; then
-    if command -v grok >/dev/null 2>&1; then
-      agent="grok"
-    elif command -v agy >/dev/null 2>&1; then
+    if command -v agy >/dev/null 2>&1; then
+      agent="agy"
+    elif command -v gemini >/dev/null 2>&1; then
+      agent="agy"
+    elif command -v grok >/dev/null 2>&1; then
       agent="agy"
     else
-      agent="grok"
+      agent="agy"
     fi
   fi
 
   case "$agent" in
-    grok|agy|gemini)
-      if [[ "$agent" == "gemini" ]]; then
-        echo "agy"
-      else
-        echo "$agent"
-      fi
+    agy|gemini)
+      echo "agy"
+      ;;
+    grok)
+      echo "WARN: grok is deprecated (subscription ended); using agy (Gemini) instead." >&2
+      echo "agy"
       ;;
     *)
-      echo "ERROR: unknown agent '$agent' (use grok or agy)" >&2
+      echo "ERROR: unknown agent '$agent' (use agy or gemini)" >&2
       return 1
       ;;
   esac
@@ -62,39 +64,48 @@ _task_run_verify_agent() {
   local agent="$1"
   case "$agent" in
     grok)
-      command -v grok >/dev/null 2>&1 || {
-        echo "ERROR: grok CLI not found — install Grok Build or use agy" >&2
+      echo "WARN: grok is deprecated; verifying agy (Gemini) CLI" >&2
+      if command -v agy >/dev/null 2>&1 || command -v gemini >/dev/null 2>&1; then
+        return 0
+      else
+        echo "ERROR: agy CLI not found — install Antigravity CLI (agy)" >&2
         return 1
-      }
+      fi
       ;;
-    agy)
-      command -v agy >/dev/null 2>&1 || {
-        echo "ERROR: agy CLI not found — install Antigravity CLI or use grok" >&2
+    agy|gemini)
+      if command -v agy >/dev/null 2>&1 || command -v gemini >/dev/null 2>&1; then
+        return 0
+      else
+        echo "ERROR: agy CLI not found — install Antigravity CLI (agy)" >&2
         return 1
-      }
+      fi
+      ;;
+    *)
+      echo "ERROR: unknown agent '$agent' (use agy or gemini)" >&2
+      return 1
       ;;
   esac
 }
 
 _task_run_agent_label() {
   case "$1" in
-    grok) echo "Grok Build" ;;
-    agy) echo "Antigravity (agy)" ;;
+    grok) echo "Grok (deprecated -> agy)" ;;
+    agy|gemini) echo "Antigravity / Gemini (agy)" ;;
     *) echo "$1" ;;
   esac
 }
 
 _task_run_prompt_suffix() {
-  local agent="$1"
+  local agent="${1:-agy}"
   case "$agent" in
     grok)
       cat <<'EOF'
-Agent runtime: Grok. Spawn per-issue subagents with the Task tool.
+Agent runtime: Antigravity / Gemini (agy) [grok mapped to agy]. Spawn per-issue subagents with invoke_subagent or Task tool.
 EOF
       ;;
-    agy)
+    agy|gemini|*)
       cat <<'EOF'
-Agent runtime: Antigravity (agy). Spawn per-issue subagents with invoke_subagent.
+Agent runtime: Antigravity / Gemini (agy). Spawn per-issue subagents with invoke_subagent or Task tool.
 EOF
       ;;
   esac
@@ -102,25 +113,22 @@ EOF
 
 # Writes agent launch command to stdout (for embedding in runner script)
 _task_run_agent_exec_line() {
-  local agent="$1"
+  local agent="${1:-agy}"
   local prompt_file="$2"
   local model="${3:-${TASK_RUN_MODEL:-}}"
   local print_timeout="${TASK_RUN_PRINT_TIMEOUT:-24h}"
   
   local model_flag=""
   if [[ -n "$model" ]]; then
-    if [[ "$agent" == "grok" ]]; then
-      model_flag=" -m $(printf '%q' "$model")"
-    else
-      model_flag=" --model $(printf '%q' "$model")"
-    fi
+    model_flag=" --model $(printf '%q' "$model")"
   fi
 
   case "$agent" in
     grok)
-      printf 'exec grok --always-approve%s "$(cat %q)"' "$model_flag" "$prompt_file"
+      printf 'exec agy --dangerously-skip-permissions --print --print-timeout %q%s "$(cat %q)"' \
+        "$print_timeout" "$model_flag" "$prompt_file"
       ;;
-    agy)
+    agy|gemini|*)
       printf 'exec agy --dangerously-skip-permissions --print --print-timeout %q%s "$(cat %q)"' \
         "$print_timeout" "$model_flag" "$prompt_file"
       ;;

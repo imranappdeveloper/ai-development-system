@@ -21,7 +21,7 @@ Task Run Server — DEPRECATED (compat alias)
 
 Server-named AFK is deprecated. Use local tmux execution instead:
 
-  task-run-local.sh [--agent grok|agy] [--epic N]
+  task-run-local.sh [--agent agy|gemini] [--epic N]
 
 This command forwards all arguments to task-run-local.sh after a deprecation
 warning. Behaviour: sequential one-at-a-time, squash-merge to dev, done after

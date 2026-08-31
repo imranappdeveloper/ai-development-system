@@ -22,13 +22,13 @@ usage() {
 observe-event — append run-trace events (low-token)
 
 Usage:
-  $(basename "$0") run-start [--skill NAME] [--agent grok|agy] [--run-id ID]
+  $(basename "$0") run-start [--skill NAME] [--agent agy|grok] [--run-id ID]
   $(basename "$0") run-end [--status ok|fail|skip] [--run-id ID]
   $(basename "$0") emit --type TYPE [options]
 
 Emit options:
   --run-id ID --parent-run-id ID --skill NAME --step NAME --step-index N/M
-  --issue N --agent grok|agy --status ok|fail|skip --duration-sec N
+  --issue N --agent agy|grok --status ok|fail|skip --duration-sec N
   --tokens-in N --tokens-out N --tokens-source exact|estimated
 
 Event types: run_start, run_end, step_start, step_end, heartbeat, tool_call, subagent_spawn

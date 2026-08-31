@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # task-run.sh — prepare AFK task manager handoff (prefer task-run-local.sh)
 #
-# Local implementation: task-run-local.sh (tmux + grok/agy auto-start).
+# Local implementation: task-run-local.sh (tmux + agy/gemini auto-start).
 # This script writes handoff files only — for manual paste if needed.
 #
 # Usage:
@@ -143,5 +143,5 @@ if [[ "$DETACH" == true ]]; then
   fi
 fi
 
-echo "Prefer: task-run-local.sh --agent grok|agy"
+echo "Prefer: task-run-local.sh --agent agy"
 echo "Or open a new agent chat and paste the invocation block from the handoff file."

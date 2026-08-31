@@ -18,7 +18,7 @@ sed -i '' "s|{{PROJECT_NAME}}|test-project|g" "$PROJECT/ai-dev-os.yaml" 2>/dev/n
 
 echo "=== test-observe ==="
 
-run_id="$(cd "$PROJECT" && "$ROOT/scripts/observe-event.sh" run-start --skill task-run --agent grok)"
+run_id="$(cd "$PROJECT" && "$ROOT/scripts/observe-event.sh" run-start --skill task-run --agent agy)"
 [[ -n "$run_id" ]] && echo "  OK: run-start id" || { echo "  FAIL: run-start" >&2; fail=1; }
 
 (cd "$PROJECT" && "$ROOT/scripts/observe-event.sh" emit --type step_start \
@@ -87,7 +87,7 @@ _reg="$OBSERVE_GLOBAL_REGISTRY_FILE"
 mkdir -p "$(dirname "$_reg")"
 _reg_backup=""
 [[ -f "$_reg" ]] && _reg_backup="$(mktemp)" && cp "$_reg" "$_reg_backup"
-printf '{"project_root":"%s","run_id":"RUN-stale","agent":"grok","status":"active","last_heartbeat":"%s"}\n' \
+printf '{"project_root":"%s","run_id":"RUN-stale","agent":"agy","status":"active","last_heartbeat":"%s"}\n' \
   "$TMP/nonexistent-project" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$_reg"
 status_local="$(cd "$PROJECT" && "$ROOT/scripts/observe.sh" status --json)"
 python3 -c "import json,sys; d=json.load(sys.stdin); assert d.get('project')==sys.argv[1]" "$PROJECT" <<<"$status_local" \

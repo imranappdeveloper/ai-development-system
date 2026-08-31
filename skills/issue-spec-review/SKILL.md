@@ -73,9 +73,8 @@ Cosmetic failures only; all ACs testable. Proceed sparingly.
 
 ## Platform notes
 
-| Action | Grok | AntiGravity |
-|---|---|---|
-| Fetch issue | `gh issue view` via shell | `gh issue view` via shell |
-| Read CONTEXT.md | `Read` | `view_file` |
-
+| Action | AntiGravity / Gemini (`agy`) |
+|---|---|
+| Fetch issue | `gh issue view` via shell |
+| Read CONTEXT.md | `view_file` |
 SSOT: `$AI_DEV_OS_HOME/skills/issue-spec-review/SKILL.md`

@@ -9,7 +9,7 @@ description: >
 
 # Task Run — AFK Task Manager (local tmux)
 
-Started **locally** by `task-run-local.sh` — tmux + **grok** or **agy**. You are the **orchestrator**, not the implementer.
+Started **locally** by `task-run-local.sh` — tmux + **agy** (Antigravity / Gemini CLI). You are the **orchestrator**, not the implementer.
 
 **Core rules:**
 
@@ -36,7 +36,7 @@ Started **locally** by `task-run-local.sh` — tmux + **grok** or **agy**. You a
 ## Local entry
 
 ```bash
-task-run-local.sh --agent grok|agy [--epic N]
+task-run-local.sh --agent agy [--epic N]
 task-run-poll.sh --agent agy
 task-run-local.sh --status
 ```
@@ -83,7 +83,7 @@ loop:
 
 ### Per-issue delegation (mandatory)
 
-Delegate the **complete bounded** `work-to-pr-v2` per-issue loop to Grok (fresh subagent). Orchestrator does **not** implement. Preserve: **max-concurrency=1**, dependency order, independent compact review, targeted tests, cumulative verification, fail-closed stops.
+Delegate the **complete bounded** `work-to-pr-v2` per-issue loop to Gemini / Antigravity (`agy`) (fresh subagent). Orchestrator does **not** implement. Preserve: **max-concurrency=1**, dependency order, independent compact review, targeted tests, cumulative verification, fail-closed stops.
 
 **Context pack** (reusable; prefer `issue-context-pack.sh` output + this shell):
 

@@ -171,17 +171,16 @@ _link_skill_dir() {
 }
 
 info "Linking skills from \$AI_DEV_OS_HOME/skills/ (MANIFEST.yaml)..."
-while IFS= read -r skill; do
-  [[ -z "$skill" ]] && continue
-  _link_skill_dir "$skill" "$GROK_SKILLS" "~/.grok/skills"
-done < <(awk '/^required:/{p=1;next} /^[a-zA-Z#]/{if(p&&$1!="required:")p=0} p && /^  - /{gsub(/^  - /,""); print}' "$MANIFEST")
-
 mkdir -p "$(dirname "$AGY_SKILLS")"
 while IFS= read -r skill; do
   [[ -z "$skill" ]] && continue
   _link_skill_dir "$skill" "$AGY_SKILLS" "~/.gemini/config/skills"
 done < <(awk '/^required:/{p=1;next} /^[a-zA-Z#]/{if(p&&$1!="required:")p=0} p && /^  - /{gsub(/^  - /,""); print}' "$MANIFEST")
 
+while IFS= read -r skill; do
+  [[ -z "$skill" ]] && continue
+  _link_skill_dir "$skill" "$GROK_SKILLS" "~/.grok/skills"
+done < <(awk '/^required:/{p=1;next} /^[a-zA-Z#]/{if(p&&$1!="required:")p=0} p && /^  - /{gsub(/^  - /,""); print}' "$MANIFEST")
 mkdir -p "$CODEX_SKILLS"
 while IFS= read -r skill; do
   [[ -z "$skill" ]] && continue
@@ -196,14 +195,14 @@ fi
 
 echo ""
 echo "Done. Skills SSOT: \$AI_DEV_OS_HOME/skills/"
-echo "Symlinks: ~/.grok/skills/ + ~/.gemini/config/skills/ (grok + agy slash discovery)"
+echo "Symlinks: ~/.gemini/config/skills/ (agy / Gemini) + ~/.grok/skills/ (grok legacy)"
 echo "Verify: ./scripts/verify-standalone.sh && check-cli"
 echo ""
 echo "Verify:"
 echo "  source ~/.zshrc    # Mac"
 echo "  hash -r"
 echo "  check-cli"
-echo "  which ai-new ai-paths task-run task-run-local task-run-poll grok agy"
+echo "  which ai-new ai-paths task-run task-run-local task-run-poll agy"
 echo ""
 echo "In project chat:"
 echo "  /ads              # session preflight (bound projects)"

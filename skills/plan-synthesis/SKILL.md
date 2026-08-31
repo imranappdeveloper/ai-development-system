@@ -125,19 +125,17 @@ Present **overview only**:
 2. **Task table** — title + blocked-by per draft issue (no full ACs)
 
 ```text
-A) Publish and Start AFK (grok, local tmux)
-B) Publish and Start AFK (agy, local tmux)
-C) Not yet — change something
+A) Publish and Start AFK (agy, local tmux)
+B) Not yet — change something
 ```
 
 **Wait for user choice** before Step 4.
 
 | User choice | Action |
 |---|---|
-| **A / B** | Run plan-review, publish, hand off to `task-run-local.sh` (sequential, merge-before-done) |
-| **C — small fix** | Edit lock doc + issue drafts; show overview again |
-| **C — scope change** | Re-grill affected lock-doc sections; regenerate drafts; show overview again |
-
+| **A** | Run plan-review, publish, hand off to `task-run-local.sh` (sequential, merge-before-done) |
+| **B — small fix** | Edit lock doc + issue drafts; show overview again |
+| **B — scope change** | Re-grill affected lock-doc sections; regenerate drafts; show overview again |
 ### Legacy `--auto --lean`
 
 Run `/plan-review --lean`. Max 2 `NEEDS_REVISION` loops. Publish without overview gate.
@@ -175,9 +173,8 @@ Do NOT close or modify the parent issue after publishing children.
 
 ## Platform notes
 
-| Action | Grok | AntiGravity |
-|---|---|---|
-| Read skills | `Read` → `$AI_DEV_OS_HOME/skills/<name>/SKILL.md` | `view_file` + `IsSkillFile: true` |
-| Publish issues | `gh issue create` via shell | `gh issue create` via shell |
-
+| Action | AntiGravity / Gemini (`agy`) |
+|---|---|
+| Read skills | `view_file` + `IsSkillFile: true` |
+| Publish issues | `gh issue create` via shell |
 SSOT: `$AI_DEV_OS_HOME/skills/plan-synthesis/SKILL.md`

@@ -24,14 +24,14 @@ warn() { echo "  WARN: $1"; }
 
 usage() {
   cat <<EOF
-Background Implement — AFK background task implementation runner (tmux + grok|agy)
+Background Implement — AFK background task implementation runner (tmux + agy/gemini)
 
 Sequential only. Per task: implement via /implement → verify correctness & error safety → 
 PR into dev → verify safety → squash-merge safely → mark done → next task.
 
 Usage:
-  $(basename "$0") [--agent grok|agy]              All ready-for-agent issues
-  $(basename "$0") --agent agy --epic <N>            Epic #N children only
+  $(basename "$0") [--agent agy|gemini]            All ready-for-agent issues
+  $(basename "$0") --agent agy --epic <N>          Epic #N children only
   $(basename "$0") --epic <N> --continue             Resume after interruption
   $(basename "$0") --attach                          Attach to running session
   $(basename "$0") --status                          Session health + queue
@@ -52,7 +52,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     -h|--help) usage; exit 0 ;;
     --agent)
-      [[ $# -ge 2 ]] || die "--agent requires grok or agy"
+      [[ $# -ge 2 ]] || die "--agent requires agy or gemini"
       AGENT_FLAG="$2"
       shift 2
       ;;
@@ -95,20 +95,16 @@ trap '_observe_script_log_finish $?' EXIT
 
 # Load last selection if it exists
 LAST_SEL_FILE="$HOME/.gemini/bg-implement-last-selection.json"
-DEFAULT_AGENT="grok"
+DEFAULT_AGENT="agy"
 DEFAULT_MODEL=""
 
 if [[ -f "$LAST_SEL_FILE" ]]; then
-  DEFAULT_AGENT="$(jq -r '.agent // "grok"' "$LAST_SEL_FILE" 2>/dev/null || echo "grok")"
+  DEFAULT_AGENT="$(jq -r '.agent // "agy"' "$LAST_SEL_FILE" 2>/dev/null || echo "agy")"
   DEFAULT_MODEL="$(jq -r '.model // ""' "$LAST_SEL_FILE" 2>/dev/null || echo "")"
 fi
 
 if [[ -z "$DEFAULT_MODEL" ]]; then
-  if [[ "$DEFAULT_AGENT" =~ ^agy || "$DEFAULT_AGENT" =~ ^gemini ]]; then
-    DEFAULT_MODEL="Gemini 3.5 Flash (Low)"
-  else
-    DEFAULT_MODEL="grok-4.5"
-  fi
+  DEFAULT_MODEL="Gemini 3.5 Flash (Low)"
 fi
 
 CHOSEN_AGENT="$AGENT_FLAG"
@@ -116,19 +112,20 @@ CHOSEN_MODEL=""
 
 if [[ -t 0 ]] && [[ "$STATUS" == false ]] && [[ "$STOP" == false ]] && [[ "$ATTACH" == false ]]; then
   echo "=== Select Account ==="
-  echo "  1) Grok Build (grok)"
-  echo "  2) Gemini (agy)"
+  echo "  1) Gemini (agy)"
   echo -n "Select account [default: $DEFAULT_AGENT]: "
   read -r val_agent
 
   case "$val_agent" in
-    1) CHOSEN_AGENT="grok" ;;
-    2) CHOSEN_AGENT="agy" ;;
+    1) CHOSEN_AGENT="agy" ;;
     "") CHOSEN_AGENT="$DEFAULT_AGENT" ;;
+    grok)
+      warn "grok is deprecated; using agy (Gemini)"
+      CHOSEN_AGENT="agy"
+      ;;
+    gemini) CHOSEN_AGENT="agy" ;;
     *)
-      if [[ "$val_agent" == "gemini" ]]; then
-        CHOSEN_AGENT="agy"
-      elif [[ -n "$val_agent" ]]; then
+      if [[ -n "$val_agent" ]]; then
         CHOSEN_AGENT="$val_agent"
       else
         CHOSEN_AGENT="$DEFAULT_AGENT"
@@ -137,19 +134,11 @@ if [[ -t 0 ]] && [[ "$STATUS" == false ]] && [[ "$STOP" == false ]] && [[ "$ATTA
   esac
 
   if [[ "$CHOSEN_AGENT" != "$DEFAULT_AGENT" ]]; then
-    if [[ "$CHOSEN_AGENT" == "agy" || "$CHOSEN_AGENT" == "gemini" ]]; then
-      DEFAULT_MODEL="Gemini 3.5 Flash (Low)"
-    else
-      DEFAULT_MODEL="grok-4.5"
-    fi
+    DEFAULT_MODEL="Gemini 3.5 Flash (Low)"
   fi
 
   echo "=== Select Model ==="
-  if [[ "$CHOSEN_AGENT" == "agy" || "$CHOSEN_AGENT" == "gemini" ]]; then
-    echo "  Suggestions: Gemini 3.5 Flash (Low), Gemini 3.5 Flash (High), Gemini 3.5 Pro"
-  else
-    echo "  Suggestions: grok-4.5, grok-build"
-  fi
+  echo "  Suggestions: Gemini 3.5 Flash (Low), Gemini 3.5 Flash (High), Gemini 3.5 Pro"
   echo -n "Select model [default: $DEFAULT_MODEL]: "
   read -r val_model
   if [[ -z "$val_model" ]]; then

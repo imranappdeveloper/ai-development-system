@@ -6,27 +6,27 @@ Autonomous implementation after human grill (`/grill-me` or `/grill-with-docs`) 
 
 | Phase | Where | Who |
 |-------|-------|-----|
-| Grill + publish | Any machine (Grok or Antigravity chat) | You + agent |
-| Execute queue | **Local** — `task-run-local.sh` | tmux + **grok** or **agy** |
+| Grill + publish | Any machine (Antigravity / Gemini chat) | You + agent |
+| Execute queue | **Local** — `task-run-local.sh` | tmux + **agy** (Gemini) |
 | Merge PRs | GitHub via agent | **Squash-merge after gates** (agent) |
 
 ---
 
-## Agent choice: grok or agy
+## Agent choice: agy (Antigravity / Gemini)
 
 | Agent | CLI | Launch flags |
 |-------|-----|--------------|
-| **grok** | Grok Build | `grok --always-approve` |
-| **agy** | Antigravity | `agy --print --dangerously-skip-permissions` |
+| **agy** (primary) | Antigravity / Gemini | `agy --print --dangerously-skip-permissions` |
+| **grok** (legacy alias) | Alias to `agy` | Forwards to `agy` with notice |
 
 Set default in project `ai-dev-os.yaml`:
 
 ```yaml
 task_run:
-  agent: agy   # or grok
+  agent: agy
 ```
 
-Or per run: `--agent grok` / `--agent agy`  
+Or per run: `--agent agy`
 Or env: `TASK_RUN_AGENT=agy`
 
 Resolution order: `--agent` flag → `TASK_RUN_AGENT` → `ai-dev-os.local.yaml` → `ai-dev-os.yaml` → first CLI found on PATH.
@@ -36,7 +36,7 @@ Resolution order: `--agent` flag → `TASK_RUN_AGENT` → `ai-dev-os.local.yaml`
 ## Prerequisites
 
 1. **Per project:** `/setup-project-agents` — runs in `/setup-ads` Phase 1.5
-2. **This machine:** `install-cli.sh` — `task-run-local`, `task-run-poll`, `gh`, `tmux`, **grok and/or agy**
+2. **This machine:** `install-cli.sh` — `task-run-local`, `task-run-poll`, `gh`, `tmux`, **agy**
 3. `gh` authenticated; `dev` branch on project repo
 4. Child issues published with `ready-for-agent` + `## Blocked by`
 
@@ -47,12 +47,11 @@ Resolution order: `--agent` flag → `TASK_RUN_AGENT` → `ai-dev-os.local.yaml`
 ```bash
 cd /path/to/project
 
-# Grok — all ready tickets:
-task-run-local.sh --agent grok
-
 # Antigravity (agy) — all ready tickets:
 task-run-local.sh --agent agy
 
+# Or pass grok (gracefully aliases to agy):
+# task-run-local.sh --agent grok
 # One epic:
 task-run-local.sh --agent agy --epic 42
 
@@ -71,7 +70,7 @@ task-run-local.sh --stop      # kill tmux session
 # logs: work/task-run/<slug>-<agent>.log
 ```
 
-Stale = tmux exists but grok/agy exited and log idle > `TASK_RUN_STALE_MINUTES` (default 45).
+Stale = tmux exists but agy exited and log idle > `TASK_RUN_STALE_MINUTES` (default 45).
 
 ### Compatibility
 
@@ -93,7 +92,7 @@ When work is queued, `task-run-poll.sh` starts or **resumes** the local runner:
 ### Cron (every 15 min)
 
 ```bash
-*/15 * * * * cd /path/to/project && task-run-poll.sh --agent grok >> work/task-run/poll.log 2>&1
+*/15 * * * * cd /path/to/project && task-run-poll.sh --agent agy >> work/task-run/poll.log 2>&1
 ```
 
 Dry run: `task-run-poll.sh --agent agy --dry-run`
@@ -138,7 +137,7 @@ ready-for-agent → in-progress → done
 cd ~/ai-development-system && git pull
 ./scripts/install-cli.sh
 source ~/.bashrc   # or ~/.zshrc
-which task-run-local task-run-poll grok agy gh tmux
+which task-run-local task-run-poll agy gh tmux
 ```
 
 ---
@@ -149,5 +148,5 @@ which task-run-local task-run-poll grok agy gh tmux
 |-------|------|
 | `/grill-me` | New project requirements |
 | `/grill-with-docs` | Existing project |
-| `/task-run` | Task manager (invoked by grok or agy in local tmux) |
+| `/task-run` | Task manager (invoked by agy in local tmux) |
 | `/work-to-pr-v2` | Per-issue PR + safe merge flow |

@@ -54,7 +54,7 @@ Examples:
   # Greenfield in current dir:
   mkdir ~/projects/my-app && cd ~/projects/my-app && ai-new
 
-After setup: grok  (or Antigravity) — type "start" or "Existing project: …"
+After setup: agy  (or Antigravity) — type "start" or "Existing project: …"
 
 Guide: $ROOT/docs/PROJECT-KICKOFF.md
 
@@ -461,7 +461,7 @@ GITIGNORE
   fi
   echo ""
   echo "Open in your agent:"
-  echo "  cd $PROJECT_DIR && grok"
+  cd $PROJECT_DIR && agy
   echo ""
   echo "In chat:"
   echo "  /setup-ads"

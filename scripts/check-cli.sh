@@ -69,12 +69,12 @@ if command -v task-run-server >/dev/null 2>&1; then
 elif [[ -x "$_h/scripts/task-run-server.sh" ]]; then
   _warn "task-run-server not on PATH — run install-cli.sh (compat alias)"
 fi
-if command -v grok >/dev/null 2>&1; then
-  _ok "grok (local AFK agent)"
-elif command -v agy >/dev/null 2>&1; then
+if command -v agy >/dev/null 2>&1; then
   _ok "agy (local AFK agent)"
+elif command -v grok >/dev/null 2>&1; then
+  _warn "grok found but agy is recommended for Gemini — install agy (local AFK agent)"
 else
-  _warn "neither grok nor agy on PATH — install for local AFK"
+  _warn "neither agy nor grok on PATH — install agy for local AFK"
 fi
 
 # Bundled skills — SSOT in $AI_DEV_OS_HOME/skills/
@@ -88,20 +88,20 @@ if [[ -f "$MANIFEST" ]]; then
     else
       _fail "bundled skill: skills/${skill}/SKILL.md"
     fi
-    if _skill_link_ok "$GROK_SKILLS/${skill}" "$local_ssot"; then
+    if _skill_link_ok "$AGY_SKILLS/${skill}" "$local_ssot"; then
       [[ "$QUIET" == "--quiet" ]] || true
-    elif [[ -f "$GROK_SKILLS/${skill}/SKILL.md" ]]; then
-      _warn "~/.grok/skills/${skill} is not symlinked to SSOT — run install-cli.sh"
+    elif [[ -f "$AGY_SKILLS/${skill}/SKILL.md" ]]; then
+      _warn "~/.gemini/config/skills/${skill} is not symlinked to SSOT — run install-cli.sh"
     else
-      _warn "~/.grok/skills/${skill} missing — run install-cli.sh (grok slash commands)"
+      _warn "~/.gemini/config/skills/${skill} missing — run install-cli.sh (agy)"
     fi
-    if command -v agy >/dev/null 2>&1 || [[ -d "$AGY_SKILLS" ]]; then
-      if _skill_link_ok "$AGY_SKILLS/${skill}" "$local_ssot"; then
+    if command -v grok >/dev/null 2>&1 || [[ -d "$GROK_SKILLS" ]]; then
+      if _skill_link_ok "$GROK_SKILLS/${skill}" "$local_ssot"; then
         [[ "$QUIET" == "--quiet" ]] || true
-      elif [[ -f "$AGY_SKILLS/${skill}/SKILL.md" ]]; then
-        _warn "~/.gemini/config/skills/${skill} is not symlinked to SSOT — run install-cli.sh"
+      elif [[ -f "$GROK_SKILLS/${skill}/SKILL.md" ]]; then
+        _warn "~/.grok/skills/${skill} is not symlinked to SSOT — run install-cli.sh"
       else
-        _warn "~/.gemini/config/skills/${skill} missing — run install-cli.sh (agy)"
+        _warn "~/.grok/skills/${skill} missing — run install-cli.sh (grok slash commands)"
       fi
     fi
   done < <(awk '/^required:/{p=1;next} /^[a-zA-Z#]/{if(p&&$1!="required:")p=0} p && /^  - /{gsub(/^  - /,""); print}' "$MANIFEST")
@@ -146,7 +146,7 @@ CLI or bundled skill missing. Run once on this machine:
   source ~/.bashrc   # Ubuntu
 
 Skills SSOT: \$AI_DEV_OS_HOME/skills/ (see skills/MANIFEST.yaml)
-Symlinks: ~/.grok/skills/ + ~/.gemini/config/skills/ → SSOT
+Symlinks: ~/.gemini/config/skills/ + ~/.grok/skills/ → SSOT
 Agents load: \$AI_DEV_OS_HOME/skills/<name>/SKILL.md
 
 Then verify:

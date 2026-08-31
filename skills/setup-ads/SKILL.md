@@ -134,13 +134,13 @@ Load: `$AI_DEV_OS_HOME/skills/setup-task-run/SKILL.md`
 
 | # | Question | Options |
 |---|----------|---------|
-| Q1 | Local AFK agent | A) grok B) agy |
+| Q1 | Local AFK agent | A) agy (recommended) B) grok (legacy) |
 | Q2 | Auto-poll new tickets | A) yes (`cron.example`) B) manual only |
 
 Then run:
 
 ```bash
-$AI_DEV_OS_HOME/scripts/setup-task-run.sh . --agent grok|agy --poll|--no-poll
+$AI_DEV_OS_HOME/scripts/setup-task-run.sh . --agent agy --poll|--no-poll
 ```
 
 **Writes:** `docs/agents/task-run.md`, `work/task-run/`, `ai-dev-os.yaml` → `task_run`
@@ -258,7 +258,7 @@ Present **≤8 lines**:
 │ Assumptions cleared: …                      │
 │ Open:      … or none                        │
 ├─────────────────────────────────────────────┤
-│ AFK:       grok | agy, poll yes | no        │
+│ AFK:       agy (Gemini), poll yes | no      │
 │ Files: CONTEXT.md, work/kickoff/, docs/     │
 │ Reply: yes  |  revise: <one correction>     │
 └─────────────────────────────────────────────┘
@@ -313,7 +313,7 @@ C) Not yet — change something
 ```
 
 | **A** | Publish issues and start `task-run-local.sh` with the configured agent |
-| **B** | Adjust tasks or choose grok/agy; show overview again |
+| **B** | Adjust tasks or choose agent (agy/grok); show overview again |
 | **C — scope change** | Re-grill affected screens; show overview again |
 
 User never reads ticket bodies or internal planning artifacts unless they ask. Use explicit `/to-tickets`; do not silently run legacy decomposition.
@@ -327,8 +327,7 @@ When user picks **A** in the batch overview — **do not implement in this chat*
 1. On this machine, from `project_root`:
 
 ```bash
-task-run-local.sh --agent grok --epic <N>   # Grok Build
-task-run-local.sh --agent agy --epic <N>    # Antigravity (agy)
+task-run-local.sh --agent agy --epic <N>    # Antigravity (agy / Gemini)
 # or all ready tickets:
 task-run-local.sh --agent agy
 # auto-poll when new tickets land:

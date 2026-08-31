@@ -37,7 +37,7 @@ fields:
   step: string | null
   step_index: string | null
   issue: integer | null
-  agent: grok | agy | null
+  agent: agy | gemini | grok | null
   status: ok | fail | skip | null
   tokens_in: integer | null
   tokens_out: integer | null

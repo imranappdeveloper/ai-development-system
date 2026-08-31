@@ -312,7 +312,7 @@ Do **not** spawn until this skill holds the lock.
 ### Step 6 — Choose runtime
 
 - **Gemini/Antigravity (Subagent Mode):** Spawn a background subagent (`invoke_subagent` / equivalent with write tools). Optionally update the lock’s `conversation_id` after spawn.
-- **Grok / CLI fallback (Tmux Mode):** Propose a dedicated tmux session running this skill’s executor prompt (there is no required `bg-implement-task.sh` yet — agent-driven loop is valid). Session name convention: `bg-implement-task`. Logs under `work/task-run/`.
+- **Gemini / CLI fallback (Tmux Mode):** Propose a dedicated tmux session running this skill’s executor prompt (there is no required `bg-implement-task.sh` yet — agent-driven loop is valid). Session name convention: `bg-implement-task`. Logs under `work/task-run/`.
 
 ### Step 7 — Monitor and report
 
@@ -478,7 +478,7 @@ Emit progress events via `$AI_DEV_OS_HOME/scripts/observe-event.sh` when availab
 
 ```bash
 # Run envelope (optional but recommended)
-"$AI_DEV_OS_HOME/scripts/observe-event.sh" run-start --skill bg-implement-task --agent grok
+"$AI_DEV_OS_HOME/scripts/observe-event.sh" run-start --skill bg-implement-task --agent agy
 
 # Step-style emits (map logical names into --type step_start|step_end + --step)
 "$AI_DEV_OS_HOME/scripts/observe-event.sh" emit --type step_start \

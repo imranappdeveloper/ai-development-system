@@ -26,7 +26,7 @@ warn() { echo "  WARN: $1"; }
 
 usage() {
   cat <<EOF
-Task Run Local — AFK on this machine (tmux + grok|agy)
+Task Run Local — AFK on this machine (tmux + agy/gemini)
 
 Sequential only (one at a time). Per task: test/review → PR into dev →
 verify conflict-free + required CI/checks + no blocking AI review →
@@ -35,7 +35,7 @@ from origin/dev → next task. Stops the queue on any unsafe merge or failure.
 Never merges dev → main.
 
 Usage:
-  $(basename "$0") [--agent grok|agy]              All ready-for-agent issues
+  $(basename "$0") [--agent agy|gemini]            All ready-for-agent issues
   $(basename "$0") --agent agy --epic <N>            Epic #N children only
   $(basename "$0") --epic <N> --continue             Resume after interruption
   $(basename "$0") --attach                          Attach to running session
@@ -59,7 +59,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     -h|--help) usage; exit 0 ;;
     --agent)
-      [[ $# -ge 2 ]] || die "--agent requires grok or agy"
+      [[ $# -ge 2 ]] || die "--agent requires agy or gemini"
       AGENT_FLAG="$2"
       shift 2
       ;;

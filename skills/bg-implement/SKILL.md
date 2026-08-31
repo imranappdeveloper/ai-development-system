@@ -2,7 +2,7 @@
 name: bg-implement
 description: >
   Background task implementation manager — executes task/tickets sequentially in
-  the background using a subagent (Gemini) or tmux (Grok/Gemini fallback), runs /implement,
+  the background using a subagent (Gemini) or tmux (Gemini / agy), runs /implement,
   verifies error-safety, squash-merges PRs, and reports progress & decisions in the main chat.
   Shares mutual-exclusion lock with bg-implement-task via work/task-run/bg-processor.lock.
 ---
@@ -84,7 +84,7 @@ When the user invokes `/bg-implement` with a list of tickets, an epic, or `--rea
 3. **Acquire shared lock** — follow [Shared processor lock](#shared-processor-lock-required) (check / wait-or-cancel / write lock). Do **not** spawn until the lock is held by this run.
 4. **Choose Runtime**:
    - **Gemini/Antigravity (Subagent Mode)**: Spawn a background subagent (using `invoke_subagent` tool with `self` and `enable_write_tools=true`). Optionally update the lock’s `conversation_id` after spawn.
-   - **Grok / CLI fallback (Tmux Mode)**: Propose to run `bg-implement.sh --agent <grok|agy> ...` in tmux in the background.
+   - **Gemini / CLI fallback (Tmux Mode)**: Propose to run `bg-implement.sh --agent agy ...` in tmux in the background.
 5. **Monitor and Report**:
    - In Subagent Mode: Listen for progress events and messages from the subagent. Print concise status updates in the chat.
    - In Tmux Mode: Set a timer/schedule to check status via `bg-implement --status` or tail `work/telemetry/events.jsonl` and the agent's log.

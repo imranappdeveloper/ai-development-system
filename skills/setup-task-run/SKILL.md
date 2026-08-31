@@ -1,7 +1,7 @@
 ---
 name: setup-task-run
 description: >
-  Configure local AFK task-run for a project — agent choice (grok or agy),
+  Configure local AFK task-run for a project — agent choice (agy / Gemini),
   work/task-run/, docs/agents/task-run.md, optional cron poll. Runs in
   /setup-ads Phase 1.6 after setup-project-agents. Required before task-run-local.sh.
 disable-model-invocation: true
@@ -34,14 +34,13 @@ Configures **local tmux** batch implementation: `task-run-local.sh`, `task-run-p
 ```text
 Which agent runs AFK tasks locally (tmux)?
 
-A) grok — Grok Build CLI
-B) agy — Antigravity CLI
+A) agy — Antigravity / Gemini CLI (recommended)
+B) grok — Grok Build CLI (legacy / compatibility)
 
-I recommend <detected default> because it's installed on this machine.
+I recommend agy (Antigravity / Gemini) as the default AFK runner.
 ```
 
-Detect: `command -v grok` / `command -v agy`. If both, recommend grok unless user prefers agy.
-
+Detect: `command -v agy` / `command -v grok`. Default to `agy` unless user specifies otherwise.
 ### Q2 — Auto-poll
 
 ```text
@@ -61,7 +60,7 @@ From `project_root`:
 
 ```bash
 $AI_DEV_OS_HOME/scripts/setup-task-run.sh . \
-  --agent grok|agy \
+  --agent agy \
   --poll|--no-poll
 ```
 
@@ -83,7 +82,7 @@ Idempotent — safe to re-run.
 ## Verify (this machine)
 
 ```bash
-which task-run-local task-run-poll grok agy gh tmux
+which task-run-local task-run-poll agy gh tmux
 task-run-local.sh --status --agent <chosen>
 ```
 

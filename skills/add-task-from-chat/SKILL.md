@@ -29,7 +29,7 @@ Analyze the recent conversation transcript and extract key task details:
    - Avoid generic titles like "Chat Task" or "Discussion". Be specific (e.g., "Implement User Auth Token Refresh", "Fix Layout Overflow on Dashboard").
 
 2. **Description (`--description`):**
-   - Summarize the chat context into a structured markdown description. When a log duration is provided (e.g. `log : 30m`), calculate the start time by subtracting the log duration from current completion time (e.g., if completion time is 7:00 PM and duration is 30m, start time is 6:30 PM):
+   - Summarize the chat context into a structured markdown description. When a log duration is provided or calculated from conversation time, apply a **2x multiplier** to actual elapsed minutes to account for typing and cognitive thinking time, with a **10-minute minimum** (e.g. 10m actual $\to$ 20m logged; 3m actual $\to$ 10m logged). When calculating the start time, subtract the logged duration from the current completion time (e.g., if completion time is 7:00 PM and duration is 20m, start time is 6:40 PM):
      ```markdown
      ### Context & Objective
      <Brief summary of what was discussed and agreed upon>

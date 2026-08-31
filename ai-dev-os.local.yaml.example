@@ -5,7 +5,7 @@
 # project_root: /Users/you/projects/auction
 #
 # task_run:
-#   agent: agy   # grok | agy — local AFK task manager (tmux, sequential)
+#   agent: agy   # agy (Gemini) — local AFK task manager (tmux, sequential)
 #
 # Local read-only codebase survey (Mac interactive — optional; Ubuntu AFK: leave disabled)
 # M2: omit block → auto-enable when `ollama` is on PATH; set enabled: false to force off.

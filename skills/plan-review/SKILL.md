@@ -130,8 +130,7 @@ Unchanged from prior behaviour.
 
 ## Platform notes
 
-| Action | Grok | AntiGravity |
-|---|---|---|
-| Read skills | `Read` → `$AI_DEV_OS_HOME/skills/<name>/SKILL.md` | `view_file` + `IsSkillFile: true` |
-
+| Action | AntiGravity / Gemini (`agy`) |
+|---|---|
+| Read skills | `view_file` + `IsSkillFile: true` |
 SSOT: `$AI_DEV_OS_HOME/skills/plan-review/SKILL.md`

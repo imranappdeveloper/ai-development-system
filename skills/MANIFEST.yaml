@@ -1,6 +1,6 @@
 # AI Dev OS — bundled skills (standalone SSOT)
 # This file is the only skill registry. All skills live under skills/<name>/.
-# install-cli.sh symlinks to ~/.grok/skills/ and ~/.gemini/config/skills/ (grok + agy).
+# install-cli.sh symlinks to ~/.gemini/config/skills/ (agy).
 # Agents MUST load: $AI_DEV_OS_HOME/skills/<name>/SKILL.md
 # See docs/STANDALONE.md
 

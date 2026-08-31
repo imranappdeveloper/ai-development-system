@@ -3,7 +3,7 @@
 
 This project uses **AI Development OS v1.0** with **grill-first kickoff**.
 
-> Grok reads this file automatically from the project directory. Antigravity: open this folder as the workspace.
+> Antigravity / Gemini workspace.
 <!-- /ADS-BLOCK:header -->
 
 <!-- ADS-BLOCK:path-resolution -->
@@ -117,7 +117,7 @@ Configured in **`/setup-ads` Phase 1.6** — see `docs/agents/task-run.md`.
 
 After GitHub issues published and user says **Start AFK**:
 
-1. Locally: `task-run-local.sh --agent grok|agy [--epic <N>]` (tmux)
+1. Locally: `task-run-local.sh --agent agy [--epic <N>]` (tmux)
 2. Auto-poll (if enabled): `task-run-poll.sh` — see `work/task-run/cron.example`
 3. Load **`$AI_DEV_OS_HOME/skills/task-run/SKILL.md`** as task manager
 4. Poll `ready-for-agent` issues; respect `## Blocked by`

@@ -44,7 +44,7 @@ sync-project.sh /path/to/project
 **Script does:**
 
 1. `git pull` — OS repo (`$AI_DEV_OS_HOME`)
-2. `install-cli.sh` — CLI + skill symlinks (grok/agy)
+2. `install-cli.sh` — CLI + skill symlinks (`~/.gemini/config/skills/`, agy)
 3. `check-cli` — verify
 4. Optional `git pull` — project repo only with `--pull-project`
 5. `ai-new .` — merge the latest managed project blocks and scaffolding
@@ -74,7 +74,7 @@ Do not invoke it silently. Skip when tracker/domain configuration already exists
 | `graphify-out/` exists + `graphify` on PATH | Rebuild index if code changed significantly |
 | Local AFK | `task-run-local.sh --status` — no action unless resuming work |
 | Cron poll | `task-run-poll.sh --dry-run` — verify poll config |
-| After OS pull with MCP/observe changes | Restart Antigravity/Grok IDE session so `codebase-survey` MCP reloads; run `observe dashboard` to verify |
+| After OS pull with MCP/observe changes | Restart Antigravity session so `codebase-survey` MCP reloads; run `observe dashboard` to verify |
 
 ---
 
@@ -99,7 +99,7 @@ Run it yourself from **project root** — do not skip.
 | AGENTS.md blocks | header, path-resolution, config, skills-source, setup-ads | optional blocks, setup placeholder |
 | `docs/agents/` | — | issue-tracker, triage-labels, domain, engineering-standards, task-run |
 | AFK | — | `work/task-run/`, `docs/agents/task-run.md` |
-| Optional | — | graphify hook, `gh`, `CONTEXT.md`, grok/agy |
+| Optional | — | graphify hook, `gh`, `CONTEXT.md`, agy |
 
 **Show the full report** to the user (all `OK`, `WARN`, `FAIL` lines + summary).
 

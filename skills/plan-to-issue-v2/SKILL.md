@@ -18,7 +18,7 @@ Publish a reviewed GitHub epic and child issues. **Does not implement code** —
 
 ```
 /plan-to-issue-v2                    # grill → lock doc → overview → publish
-task-run-local.sh --agent grok       # execute (local tmux, sequential)
+task-run-local.sh --agent agy        # execute (local tmux, sequential)
 ```
 
 **Never use `--execute`** in setup or planning chat. Batch code runs only via `task-run-local.sh` (or deprecated `task-run-server.sh` alias).
@@ -53,7 +53,7 @@ Requires explicit user request. Runs `/grill-for-planning --auto --lean` → `/p
 
 Do not use. Same-session implementation bypasses local tmux, poll, and `task-run` orchestration.
 
-After publish, user picks **Start AFK** → `task-run-local.sh --agent grok|agy --epic <N>`.
+After publish, user picks **Start AFK** → `task-run-local.sh --agent agy --epic <N>`.
 
 ---
 
@@ -72,17 +72,15 @@ Tasks (epic draft):
 1. Settings notification toggle — blocked by: none
 2. Profile phone field cleanup — blocked by: none
 
-A) Publish and Start AFK (grok, local tmux)
-B) Publish and Start AFK (agy, local tmux)
-C) Not yet — change something
+A) Publish and Start AFK (agy, local tmux)
+B) Not yet — change something
 ```
 
 | User says | Agent does |
 |---|---|
-| **A / B** | Publish issues, then hand off to `task-run-local.sh` |
-| **C — small fix** | Edit lock doc, adjust issue drafts, show overview again |
-| **C — scope change** | Re-grill affected screens only, update lock doc, show overview again |
-
+| **A** | Publish issues, then hand off to `task-run-local.sh` |
+| **B — small fix** | Edit lock doc, adjust issue drafts, show overview again |
+| **B — scope change** | Re-grill affected screens only, update lock doc, show overview again |
 User never reads full issue bodies or the lock doc unless they ask.
 
 ---
@@ -106,7 +104,6 @@ Plan complete (v2)
 - Children: #<list>
 
 Start AFK (local tmux):
-  task-run-local.sh --agent grok --epic <N>
   task-run-local.sh --agent agy --epic <N>
 ```
 
